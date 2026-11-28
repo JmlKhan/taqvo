@@ -130,8 +130,8 @@
     <string name="about_privacy_label">PRIVASI</string>
     <string name="about_stays_title">Tetap di ponsel Anda</string>
     <string name="about_stays_body">Lokasi, pengaturan, penanda, dan hitungan tidak pernah keluar dari ponsel.</string>
-    <string name="about_online_title">Online hanya bila Anda minta</string>
-    <string name="about_online_body">Internet dipakai untuk satu hal saja: tilawah yang Anda pilih untuk diunduh, dari repositori publik Tazkir di GitHub.</string>
+    <string name="about_online_title">Apa yang lewat internet</string>
+    <string name="about_online_body">Tilawah yang Anda pilih untuk diunduh berasal dari repositori publik Tazkir di GitHub. Di iPhone, laporan kerusakan dikirim ke Google Firebase.</string>
     <string name="about_nothing_title">Tanpa akun, tanpa analitik</string>
     <string name="about_nothing_body">Tidak ada akun untuk masuk.</string>
     <string name="about_privacy_policy">Kebijakan privasi</string>
@@ -140,8 +140,8 @@
     <string name="about_licence">Lisensi</string>
     <string name="about_licence_value">GPL-3.0</string>
     <string name="about_website">Situs web</string>
-    <string name="about_website_value">taqwa.world</string>
-    <string name="about_icon_open_website">Buka taqwa.world</string>
+    <string name="about_website_value">GitHub</string>
+    <string name="about_icon_open_website">Buka GitHub</string>
     <string name="about_report_problem">Laporkan masalah</string>
 
     <!-- Pengaturan › Widget dan Tentang Tazkir (spesifikasi desain ulang pengaturan, 30 Oktober 2026). Nilai

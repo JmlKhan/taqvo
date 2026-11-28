@@ -137,8 +137,8 @@
     <string name="about_privacy_label">GİZLİLİK</string>
     <string name="about_stays_title">Telefonunuzda kalır</string>
     <string name="about_stays_body">Konum, ayarlar, yer imleri ve sayaçlar telefonunuzdan çıkmaz.</string>
-    <string name="about_online_title">Yalnızca siz isteyince çevrimiçi</string>
-    <string name="about_online_body">İnternet tek bir şey için kullanılır: Tazkir’nın GitHub’daki herkese açık deposundan indirmeyi seçtiğiniz tilavetler.</string>
+    <string name="about_online_title">İnternete neler gider</string>
+    <string name="about_online_body">İndirmeyi seçtiğiniz tilavetler Tazkir’nın GitHub’daki herkese açık deposundan gelir. iPhone’da çökme raporları Google Firebase’e gönderilir.</string>
     <string name="about_nothing_title">Hesap yok, analiz yok</string>
     <string name="about_nothing_body">Giriş yapılacak bir şey yok.</string>
     <string name="about_privacy_policy">Gizlilik politikası</string>
@@ -147,8 +147,8 @@
     <string name="about_licence">Lisans</string>
     <string name="about_licence_value">GPL-3.0</string>
     <string name="about_website">Web sitesi</string>
-    <string name="about_website_value">taqwa.world</string>
-    <string name="about_icon_open_website">taqwa.world adresini aç</string>
+    <string name="about_website_value">GitHub</string>
+    <string name="about_icon_open_website">GitHub adresini aç</string>
     <string name="about_report_problem">Sorun bildir</string>
 
     <!-- Ayarlar › Widget’lar ve Tazkir hakkında (ayarların yeniden tasarım belirtimi, 30 Ekim 2026). Widget’lar

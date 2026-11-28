@@ -3,7 +3,7 @@
     <!-- Without this the light theme is the only one there is, and launching Taqvo on a dark
          phone flashes a white window and a white splash before the first Compose frame.
          DarkColors.background, matching the light theme's own windowBackground. -->
-    <style name="Theme.Taqvo" parent="@android:style/Theme.Material.NoActionBar">
+    <style name="Theme.Tazkir" parent="@android:style/Theme.Material.NoActionBar">
         <item name="android:windowBackground">#0B0D0C</item>
     </style>
 </resources>

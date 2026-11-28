@@ -4,6 +4,9 @@ import UIKit
 import UserNotifications
 import WidgetKit
 import shared
+#if canImport(FirebaseCore)
+import FirebaseCore
+#endif
 
 private let refreshTaskId = "com.taqvo.app.refresh"
 
@@ -70,12 +73,23 @@ struct iOSApp: App {
 	@UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
 
 	init() {
+		// First, so that a crash anywhere after this reaches Crashlytics.
+		Self.configureFirebase()
 		BGTaskScheduler.shared.register(forTaskWithIdentifier: refreshTaskId, using: nil) { task in
 			Self.handleAppRefresh(task: task as! BGAppRefreshTask)
 		}
 		Self.installWidgetRefreshHook()
 		Self.installWidgetPlacementHook()
 		Self.scheduleNextRefresh()
+	}
+
+	/// Starts Firebase, and with it Crashlytics. Does nothing until the Firebase package is linked and
+	/// `GoogleService-Info.plist` is in the bundle: `configure()` without the file ends the app.
+	private static func configureFirebase() {
+		#if canImport(FirebaseCore)
+		guard Bundle.main.path(forResource: "GoogleService-Info", ofType: "plist") != nil else { return }
+		FirebaseApp.configure()
+		#endif
 	}
 
 	var body: some Scene {

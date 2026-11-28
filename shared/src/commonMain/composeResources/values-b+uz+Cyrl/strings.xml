@@ -117,8 +117,8 @@
     <string name="about_privacy_label">МАХФИЙЛИК</string>
     <string name="about_stays_title">Телефонингизда қолади</string>
     <string name="about_stays_body">Жойлашув, созламалар, хатчоплар ва ҳисоблар ундан ҳеч қачон чиқмайди.</string>
-    <string name="about_online_title">Фақат сўраганингизда интернетга уланади</string>
-    <string name="about_online_body">Интернет битта нарса учун ишлатилади: сиз юклаб олишни танлаган қироатлар, Tazkirнинг ГитҲубъдаги очиқ омборидан.</string>
+    <string name="about_online_title">Интернет нима учун керак</string>
+    <string name="about_online_body">Сиз юклаб олишни танлаган қироатлар Tazkirнинг GitHubдаги очиқ омборидан келади. iPhoneда носозлик ҳисоботлари Google Firebaseга юборилади.</string>
     <string name="about_nothing_title">Ҳисоб ёъқ, аналитика ёъқ</string>
     <string name="about_nothing_body">Рўйхатдан ўтиш шарт эмас.</string>
     <string name="about_privacy_policy">Махфийлик сиёсати</string>
@@ -127,8 +127,8 @@
     <string name="about_licence">Литсензия</string>
     <string name="about_licence_value">ГПЛ-3.0</string>
     <string name="about_website">Веб-сайт</string>
-    <string name="about_website_value">taqwa.world</string>
-    <string name="about_icon_open_website">taqwa.world’ni очиш</string>
+    <string name="about_website_value">GitHub</string>
+    <string name="about_icon_open_website">GitHub’ni очиш</string>
     <string name="about_report_problem">Муаммо ҳақида хабар бериш</string>
     <string name="settings_widgets">Виджетлар</string>
     <string name="settings_widgets_all">Ҳаммаси қўшилган</string>

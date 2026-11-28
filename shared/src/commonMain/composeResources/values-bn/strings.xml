@@ -132,8 +132,8 @@
     <string name="about_privacy_label">গোপনীয়তা</string>
     <string name="about_stays_title">আপনার ফোনেই থাকে</string>
     <string name="about_stays_body">অবস্থান, সেটিংস, বুকমার্ক ও গণনা কখনো ফোন ছেড়ে যায় না।</string>
-    <string name="about_online_title">শুধু আপনি চাইলেই অনলাইন</string>
-    <string name="about_online_body">ইন্টারনেট একটিমাত্র কাজে লাগে: আপনি যে তিলাওয়াতগুলো ডাউনলোড করতে চান, GitHub-এ Tazkirর উন্মুক্ত রিপোজিটরি থেকে সেগুলো আনা।</string>
+    <string name="about_online_title">অনলাইনে যা যায়</string>
+    <string name="about_online_body">আপনি যে তিলাওয়াত ডাউনলোড করতে চান তা আসে GitHub-এ Tazkirর উন্মুক্ত রিপোজিটরি থেকে। iPhone-এ ক্র্যাশ রিপোর্ট পাঠানো হয় Google Firebase-এ।</string>
     <string name="about_nothing_title">অ্যাকাউন্ট নেই, অ্যানালিটিক্স নেই</string>
     <string name="about_nothing_body">সাইন ইন করার কিছু নেই।</string>
     <string name="about_privacy_policy">গোপনীয়তা নীতি</string>
@@ -142,8 +142,8 @@
     <string name="about_licence">লাইসেন্স</string>
     <string name="about_licence_value">GPL-3.0</string>
     <string name="about_website">ওয়েবসাইট</string>
-    <string name="about_website_value">taqwa.world</string>
-    <string name="about_icon_open_website">taqwa.world খুলুন</string>
+    <string name="about_website_value">GitHub</string>
+    <string name="about_icon_open_website">GitHub খুলুন</string>
     <string name="about_report_problem">সমস্যা জানান</string>
 
     <!-- সেটিংস › উইজেট এবং Tazkir সম্পর্কে (সেটিংস নতুন নকশার স্পেসিফিকেশন, 30 অক্টোবর 2026)। উইজেট সারির

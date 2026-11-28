@@ -1,10 +1,10 @@
 # Kebijakan privasi Tazkir
 
-_Terakhir diperbarui 29 September 2026. Berlaku untuk Tazkir 1.0.0 dan versi setelahnya di Android dan iOS._
+_Terakhir diperbarui 28 November 2026. Berlaku untuk Tazkir 1.0.0 dan versi setelahnya di Android dan iOS._
 
 Tazkir adalah aplikasi Islami gratis tanpa akun, tanpa iklan, dan tanpa analitik. Aplikasi ini
-berfungsi offline. Satu-satunya hal yang membuatnya memakai internet adalah mengunduh tilawah
-Al-Qur'an, dan hanya ketika Anda memintanya.
+berfungsi offline. Internet dipakai untuk dua hal: mengirim laporan kerusakan saat terjadi
+masalah, dan mengunduh tilawah Al-Qur'an ketika Anda memintanya.
 
 ## Apa yang tetap di ponsel Anda
 
@@ -19,9 +19,24 @@ Semua yang diketahui aplikasi ini tersimpan di perangkat Anda dan tidak di tempa
 Tidak satu pun dari semua itu dikirim kepada kami atau kepada siapa pun. Tidak ada server di balik
 Tazkir dan tidak ada akun yang perlu dibuat. Menghapus aplikasinya menghapus semuanya.
 
-Jika Tazkir mengalami kerusakan, aplikasi menyimpan laporan teknis di ponsel Anda (versi aplikasi,
-model ponsel Anda, dan kesalahannya, tidak lebih). Laporan itu tidak pernah keluar dari ponsel
-kecuali Anda memilih mengirimkannya kepada kami lewat email.
+## Laporan kerusakan
+
+Bagian ini hanya berlaku untuk aplikasi iPhone. Aplikasi Android tidak mengirim laporan kerusakan.
+
+Tazkir memakai Firebase Crashlytics, layanan milik Google, untuk menemukan dan memperbaiki
+kerusakan. Saat aplikasi mengalami kerusakan, sebuah laporan dikirim otomatis ke Google, biasanya
+ketika Anda membuka aplikasi lagi. Isinya kesalahan dan letaknya di dalam kode, versi aplikasi,
+model ponsel dan sistem operasinya, keadaan ponsel saat itu (seperti sisa memori dan
+penyimpanan, baterai, dan orientasi layar), waktunya, dan pengenal acak untuk pemasangan aplikasi
+ini. Seperti permintaan internet lainnya, laporan itu juga memperlihatkan alamat IP Anda kepada
+Google. Laporan itu tidak memuat lokasi, pengaturan, penanda, atau hitungan Anda, dan tidak ada
+akun atau nama yang bisa dikaitkan dengannya.
+
+Kami memakai laporan ini hanya untuk memperbaiki aplikasi. Google memprosesnya untuk kami dan
+menyimpannya selama 90 hari. Cara Firebase menangani data dijelaskan di firebase.google.com/support/privacy.
+
+Aplikasi juga menyimpan laporan singkat kerusakan terakhir di ponsel Anda, yang bisa Anda kirim
+kepada kami lewat email jika mau.
 
 ## Lokasi
 
@@ -43,11 +58,7 @@ mengidentifikasi Anda: tanpa akun, tanpa pengenal perangkat, tanpa cookie. Perny
 GitHub sendiri menjelaskan apa yang GitHub simpan tentang permintaan semacam itu:
 docs.github.com/site-policy/privacy-policies/github-general-privacy-statement.
 
-Setelah Anda membuka apa pun yang berkaitan dengan tilawah, baik daftar qari, pengaturan Tilawah,
-maupun sebuah unduhan, aplikasi juga memeriksa sekali sehari apakah ada daftar qari yang
-diperbarui, dari repositori yang sama. Permintaan itu sama untuk semua orang dan tidak
-mengungkapkan apa pun selain alamat IP Anda. Sampai Anda pertama kali memakai tilawah, aplikasi
-ini tidak melakukan permintaan jaringan sama sekali.
+Setelah Anda membuka apa pun yang berkaitan dengan tilawah, baik daftar qari, pengaturan Tilawah, maupun sebuah unduhan, aplikasi juga memeriksa sekali sehari apakah ada daftar qari yang diperbarui, dari repositori yang sama. Permintaan itu sama untuk semua orang dan tidak mengungkapkan apa pun selain alamat IP Anda. Sampai Anda pertama kali memakai tilawah, aplikasi ini tidak melakukan permintaan jaringan untuk tilawah.
 
 Tilawah yang sudah diunduh bisa dihapus per qari di Pengaturan › Al-Qur'an › Tilawah › Unduhan.
 
@@ -74,9 +85,9 @@ pernah terlihat oleh kami.
 
 - Tanpa akun, tanpa proses masuk, tanpa profil.
 - Tanpa iklan dan tanpa pengenal iklan.
-- Tanpa analitik, pelaporan kerusakan, atau statistik penggunaan.
-- Tanpa SDK pihak ketiga yang berhubungan dengan internet.
-- Tanpa penjualan atau pembagian data, karena memang tidak ada yang bisa dijual atau dibagikan.
+- Tanpa analitik atau statistik penggunaan.
+- Tanpa SDK pihak ketiga yang berhubungan dengan internet, selain Firebase Crashlytics.
+- Tanpa penjualan data, dan tanpa pembagian selain pemrosesan laporan kerusakan oleh Google untuk kami.
 
 Ponsel Anda mungkin mengirim laporan kerusakan ke Google atau Apple menurut pengaturannya sendiri;
 laporan itu datang dari ponsel, bukan dari Tazkir, dan tidak memuat apa pun milik Anda selain
@@ -84,7 +95,7 @@ rincian teknis kerusakan tersebut.
 
 ## Anak-anak
 
-Tazkir tidak mengumpulkan data dari siapa pun, pada usia berapa pun.
+Satu-satunya data yang dikumpulkan Tazkir, dari siapa pun pada usia berapa pun, adalah laporan kerusakan yang dijelaskan di atas.
 
 ## Perubahan
 

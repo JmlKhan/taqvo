@@ -136,8 +136,8 @@
     <string name="about_privacy_label">CONFIDENTIALITÉ</string>
     <string name="about_stays_title">Tout reste sur votre téléphone</string>
     <string name="about_stays_body">Position, paramètres, signets et compteurs ne le quittent jamais.</string>
-    <string name="about_online_title">En ligne seulement quand vous le demandez</string>
-    <string name="about_online_body">Internet ne sert qu’à une chose : les récitations que vous choisissez de télécharger, depuis le dépôt public de Tazkir sur GitHub.</string>
+    <string name="about_online_title">Ce qui passe par Internet</string>
+    <string name="about_online_body">Les récitations que vous choisissez de télécharger viennent du dépôt public de Tazkir sur GitHub. Sur iPhone, les rapports de plantage sont envoyés à Google Firebase.</string>
     <string name="about_nothing_title">Sans compte, sans suivi</string>
     <string name="about_nothing_body">Rien où se connecter.</string>
     <string name="about_privacy_policy">Politique de confidentialité</string>
@@ -146,8 +146,8 @@
     <string name="about_licence">Licence</string>
     <string name="about_licence_value">GPL-3.0</string>
     <string name="about_website">Site web</string>
-    <string name="about_website_value">taqwa.world</string>
-    <string name="about_icon_open_website">Ouvrir taqwa.world</string>
+    <string name="about_website_value">GitHub</string>
+    <string name="about_icon_open_website">Ouvrir GitHub</string>
     <string name="about_report_problem">Signaler un problème</string>
 
     <!-- Paramètres › Widgets et À propos de Tazkir (spécification de la refonte des paramètres, 30 octobre

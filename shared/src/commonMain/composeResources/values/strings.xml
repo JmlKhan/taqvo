@@ -155,8 +155,8 @@
     <string name="about_privacy_label">PRIVACY</string>
     <string name="about_stays_title">Stays on your phone</string>
     <string name="about_stays_body">Location, settings, bookmarks and counts never leave it.</string>
-    <string name="about_online_title">Online only when you ask</string>
-    <string name="about_online_body">The internet is used for one thing: recitations you choose to download, from Tazkir’s public repository on GitHub.</string>
+    <string name="about_online_title">What goes online</string>
+    <string name="about_online_body">Recitations you choose to download come from Tazkir’s public repository on GitHub. On iPhone, crash reports are sent to Google Firebase.</string>
     <string name="about_nothing_title">No account, no analytics</string>
     <string name="about_nothing_body">Nothing to sign into.</string>
     <string name="about_privacy_policy">Privacy policy</string>
@@ -165,8 +165,8 @@
     <string name="about_licence">Licence</string>
     <string name="about_licence_value">GPL-3.0</string>
     <string name="about_website">Website</string>
-    <string name="about_website_value">taqvo.app</string>
-    <string name="about_icon_open_website">Open taqvo.app</string>
+    <string name="about_website_value">GitHub</string>
+    <string name="about_icon_open_website">Open GitHub</string>
     <string name="about_report_problem">Report a problem</string>
 
     <!-- Settings › Widgets and About Tazkir (settings redesign spec, approved 30 Oct 2026). The

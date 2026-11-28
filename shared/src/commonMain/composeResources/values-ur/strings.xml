@@ -132,8 +132,8 @@
     <string name="about_privacy_label">رازداری</string>
     <string name="about_stays_title">آپ کے فون پر رہتا ہے</string>
     <string name="about_stays_body">مقام، ترتیبات، محفوظ آیات اور گنتی کبھی فون سے باہر نہیں جاتیں۔</string>
-    <string name="about_online_title">آن لائن صرف جب آپ کہیں</string>
-    <string name="about_online_body">انٹرنیٹ صرف ایک کام کے لیے استعمال ہوتا ہے: وہ تلاوتیں جو آپ خود ڈاؤن لوڈ کرنا چاہیں، GitHub پر Tazkir کے عوامی مخزن سے۔</string>
+    <string name="about_online_title">انٹرنیٹ پر کیا جاتا ہے</string>
+    <string name="about_online_body">جو تلاوتیں آپ ڈاؤن لوڈ کرنا چاہیں وہ GitHub پر Tazkir کے عوامی مخزن سے آتی ہیں۔ iPhone پر کریش رپورٹیں Google Firebase کو بھیجی جاتی ہیں۔</string>
     <string name="about_nothing_title">نہ اکاؤنٹ، نہ تجزیات</string>
     <string name="about_nothing_body">کہیں سائن اِن نہیں کرنا۔</string>
     <string name="about_privacy_policy">رازداری کی پالیسی</string>
@@ -142,8 +142,8 @@
     <string name="about_licence">لائسنس</string>
     <string name="about_licence_value">GPL-3.0</string>
     <string name="about_website">ویب سائٹ</string>
-    <string name="about_website_value">taqwa.world</string>
-    <string name="about_icon_open_website">taqwa.world کھولیں</string>
+    <string name="about_website_value">GitHub</string>
+    <string name="about_icon_open_website">GitHub کھولیں</string>
     <string name="about_report_problem">مسئلے کی اطلاع دیں</string>
 
     <!-- ترتیبات › ویجٹس اور Tazkir کے بارے میں (ترتیبات کی نئی ترتیب کا خاکہ، 30 اکتوبر 2026)۔ ویجٹس کی قطار کی

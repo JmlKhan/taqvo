@@ -26,17 +26,18 @@ deliberately out of scope.
 
 ## The constraints
 
-No network calls beyond the recitation downloads the person asked for, no third-party SDKs that
-phone home, no new colour outside the palette in `Palette.kt`, and every language must be checked
+No network calls beyond the recitation downloads the person asked for and the iPhone app's
+Crashlytics reports, no other third-party SDKs that phone home, no new colour outside the palette in `Palette.kt`, and every language must be checked
 as carefully as English, the right-to-left ones (Arabic, Urdu) especially. If a change touches the
 UI, include screenshots of English and Arabic in both themes.
 
 These are what Tazkir is, so a change that breaks one is not merged, however good it is
 otherwise. In more detail:
 
-- **Nothing leaves the phone.** No analytics, no crash-reporting SDKs, no account. There is no
+- **Only iPhone crash reports leave the phone.** They go to Firebase Crashlytics (PRIVACY.md);
+  the Android app has no crash-reporting SDK. Apart from that, no analytics, no other third-party SDKs that phone home, no account. There is no
   server behind Tazkir and there will not be one. Exodus Privacy's report finds no trackers in the
-  app, and it has to stay that way.
+  Android app, and it has to stay that way.
 - **Never early.** Where Tazkir holds the timetable a place follows, no prayer may start before
   the published time on any day checked. Engine changes are held to the gate, under
   [How to contribute](#how-to-contribute).

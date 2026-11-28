@@ -18,9 +18,8 @@ class AboutLinksTest {
     }
 
     @Test
-    fun theWebsiteOpensInTheLanguageTheAppIsShowing() {
-        assertEquals("https://taqwa.world/", AboutLinks.website("en"))
-        assertEquals("https://taqwa.world/ar/", AboutLinks.website("ar"))
+    fun theWebsiteIsTheRepository() {
+        assertEquals("https://github.com/JmlKhan/taqvo", AboutLinks.WEBSITE)
     }
 
     @Test
@@ -34,24 +33,18 @@ class AboutLinksTest {
     }
 
     @Test
-    fun everyOtherLanguageHasItsOwnHalfOfTheSite() {
-        assertEquals("https://taqwa.world/fr/", AboutLinks.website("fr"))
-        assertEquals("https://taqwa.world/ur/", AboutLinks.website("ur"))
-        assertEquals("https://taqwa.world/", AboutLinks.website("en"))
-    }
-
-
-    @Test
-    fun thePolicyOpensInTheInterfaceLanguage() {
-        assertEquals("https://taqwa.world/privacy/", AboutLinks.privacyPolicy("en"))
-        assertEquals("https://taqwa.world/ur/privacy/", AboutLinks.privacyPolicy("ur"))
-        assertEquals("https://taqwa.world/tr/privacy/", AboutLinks.privacyPolicy("tr"))
+    fun thePolicyOpensInTheInterfaceLanguageWhereThereIsATranslation() {
+        val base = "https://github.com/JmlKhan/taqvo/blob/main/PRIVACY"
+        assertEquals("$base.md", AboutLinks.privacyPolicy("en"))
+        assertEquals("$base.ur.md", AboutLinks.privacyPolicy("ur"))
+        assertEquals("$base.tr.md", AboutLinks.privacyPolicy("tr"))
+        assertEquals("$base.md", AboutLinks.privacyPolicy("uz"))
     }
 
     @Test
     fun rateOnIosOpensTheAppStoreListingAtItsReviewPage() {
         assertEquals(
-            listOf("https://apps.apple.com/app/id6814975544?action=write-review"),
+            listOf("https://apps.apple.com/app/id6831305340?action=write-review"),
             AboutLinks.rateLinks(isIos = true),
         )
     }
@@ -68,10 +61,8 @@ class AboutLinksTest {
     }
 
     @Test
-    fun theShareMessageIsTheLineThenTheSiteInTheAppsLanguage() {
+    fun theShareMessageIsTheLineThenTheWebsite() {
         val line = "Tazkir: prayer times, the Quran and the Qibla."
-        assertEquals("$line\nhttps://taqwa.world/", AboutLinks.shareMessage(line, "en"))
-        assertEquals("$line\nhttps://taqwa.world/ar/", AboutLinks.shareMessage(line, "ar"))
-        assertEquals(2, AboutLinks.shareMessage(line, "bn").lines().size)
+        assertEquals("$line\nhttps://github.com/JmlKhan/taqvo", AboutLinks.shareMessage(line))
     }
 }

@@ -23,7 +23,7 @@ import stores  # noqa: E402
 
 SITE = os.path.dirname(os.path.abspath(__file__))
 PLAY = "https://play.google.com/store/apps/details?id=com.taqvo.app"
-APPLE = "https://apps.apple.com/app/id6814975544"
+APPLE = "https://apps.apple.com/app/id6831305340"
 POSTER = {"utm_source": "cape-town-masjids", "utm_medium": "print", "utm_campaign": "poster"}
 
 
@@ -72,7 +72,7 @@ class LinksTest(unittest.TestCase):
         to = campaigns.links({"google_play": PLAY, "app_store": APPLE, "app_store_provider_token": "118491960"},
                              with_placements({"poster": POSTER}), "poster")
         self.assertEqual(campaigns.google_play_link(PLAY, POSTER), to["google_play"])
-        self.assertEqual("https://apps.apple.com/app/apple-store/id6814975544?pt=118491960&ct=poster&mt=8", to["app_store"])
+        self.assertEqual("https://apps.apple.com/app/apple-store/id6831305340?pt=118491960&ct=poster&mt=8", to["app_store"])
 
     def test_the_app_store_stays_bare_until_the_provider_token_is_set(self):
         for live in ({"google_play": PLAY, "app_store": APPLE}, {"google_play": PLAY, "app_store": APPLE, "app_store_provider_token": None}):
@@ -161,7 +161,7 @@ class StoresFileTest(unittest.TestCase):
     def test_the_addresses_stay_bare(self):
         # A tagged link is built from campaigns.json; stores.json never holds one.
         for key, tagged in (("google_play", campaigns.google_play_link(PLAY, POSTER)),
-                            ("app_store", "https://apps.apple.com/app/apple-store/id6814975544?pt=1&ct=poster&mt=8")):
+                            ("app_store", "https://apps.apple.com/app/apple-store/id6831305340?pt=1&ct=poster&mt=8")):
             found = stores.problems({**self.GOOD, key: tagged})
             self.assertTrue(any(f"is not a {key} address" in message for message in found), found)
 
@@ -221,7 +221,7 @@ WINDOWS = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, 
 
 @unittest.skipUnless(NODE, "no Node to run the page script in")
 class RedirectScriptTest(unittest.TestCase):
-    TO = {"app_store": "https://apps.apple.com/app/apple-store/id6814975544?pt=1&ct=poster&mt=8",
+    TO = {"app_store": "https://apps.apple.com/app/apple-store/id6831305340?pt=1&ct=poster&mt=8",
           "google_play": campaigns.google_play_link(PLAY, POSTER)}
 
     def went(self, to: dict, *cases) -> list:

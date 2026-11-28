@@ -13,7 +13,7 @@ object ContentDb {
      * Must equal content.db's `user_version`; a mismatch on disk triggers a fresh copy. Raise it
      * with every rebuilt content.db (build_db.py sets the pragma), or phones keep the old file.
      */
-    const val VERSION = 2
+    const val VERSION = 3
     const val FILE = "content.db"
     const val RESOURCE = "files/content.db"
 }

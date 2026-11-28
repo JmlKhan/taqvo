@@ -108,7 +108,6 @@ fun AboutScreen(onBack: () -> Unit, onOpenAttribution: () -> Unit) {
     val uriHandler = LocalUriHandler.current
     val forward = LocalLayoutDirection.current == LayoutDirection.Ltr
     val languageCode = uiLanguage().code
-    val website = AboutLinks.website(languageCode)
     val policy = AboutLinks.privacyPolicy(languageCode)
     val noReportLine = stringResource(Res.string.crash_mail_no_report)
     // Rate and Share read what they need from the composition and the platform: nothing about
@@ -120,7 +119,7 @@ fun AboutScreen(onBack: () -> Unit, onOpenAttribution: () -> Unit) {
     }
 
     AboutFrame(stringResource(Res.string.settings_about), onBack) {
-        AboutHero(onOpenWebsite = { open(website) })
+        AboutHero(onOpenWebsite = { open(AboutLinks.WEBSITE) })
 
         // Rating and sharing are buttons the reader comes to, never a prompt that comes to the
         // reader: an in-app review prompt breaks the premise of a quiet app. So there is no review
@@ -139,7 +138,7 @@ fun AboutScreen(onBack: () -> Unit, onOpenAttribution: () -> Unit) {
             ActionPill(
                 stringResource(Res.string.settings_share),
                 glyph = { drawShare(it) },
-                onClick = { shareText(AboutLinks.shareMessage(shareLine, languageCode)) },
+                onClick = { shareText(AboutLinks.shareMessage(shareLine)) },
             )
         }
 
@@ -183,7 +182,7 @@ fun AboutScreen(onBack: () -> Unit, onOpenAttribution: () -> Unit) {
                         }
                         AboutRow.WEBSITE ->
                             LinkRow(stringResource(Res.string.about_website), stringResource(Res.string.about_website_value), forward) {
-                                open(website)
+                                open(AboutLinks.WEBSITE)
                             }
                     }
                 }

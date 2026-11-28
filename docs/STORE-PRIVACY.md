@@ -10,6 +10,19 @@ Checked against the **merged** release manifest
 which is what Play reads) and `iosApp/iosApp/Info.plist` on 13 September 2026, during the
 store-readiness sweep (targetSdk 36, 0.16.0).
 
+## Firebase Crashlytics, iOS only (added 28 November 2026): the App Store answers are out of date
+
+The iPhone app now sends crash reports to Google automatically. The Android app does not, so the
+Play answers below stand. Before shipping a build that has `GoogleService-Info.plist`, change App
+Privacy in App Store Connect, then rewrite the App Store section below. Check the answers against
+firebase.google.com/docs/ios/app-store-data-collection.
+
+- **App Privacy:** Diagnostics: crash data and other diagnostic data, not linked to the user, not
+  used for tracking, for app functionality.
+- **Also false now for iOS:** "no tracking" and "internet only for recitation" lines in the store
+  listings (`docs/store/listing/`), and "no crash-reporting services" in the App Review notes
+  (`docs/store/app-review/`).
+
 ## Google Play — Data safety
 
 | Question | Answer | Why |

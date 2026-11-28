@@ -1,10 +1,10 @@
 # Tazkir gizlilik politikası
 
-_Son güncelleme 29 Eylül 2026. Android ve iOS'ta Tazkir 1.0.0 ve sonrası için geçerlidir._
+_Son güncelleme 28 Kasım 2026. Android ve iOS'ta Tazkir 1.0.0 ve sonrası için geçerlidir._
 
 Tazkir; hesabı, reklamı ve analizi olmayan ücretsiz bir İslami uygulamadır. Çevrimdışı çalışır.
-İnterneti tek bir şey için kullanır: Kur'an tilavetlerini indirmek, o da yalnızca siz
-istediğinizde.
+İnterneti iki şey için kullanır: bir sorun olduğunda çökme raporu göndermek ve siz istediğinizde
+Kur'an tilavetlerini indirmek.
 
 ## Telefonunuzda kalanlar
 
@@ -19,8 +19,23 @@ Uygulamanın bildiği her şey cihazınızda saklanır, başka hiçbir yerde de�
 Bunların hiçbiri bize ya da bir başkasına gönderilmez. Tazkir'nın arkasında bir sunucu yok,
 açılacak bir hesap da yok. Uygulamayı silmek bunların hepsini siler.
 
-Tazkir çökerse telefonunuza teknik bir rapor kaydeder (uygulama sürümü, telefonunuzun modeli ve hata;
-başka bir şey yok). Siz bize e-postayla göndermeyi seçmedikçe bu rapor telefondan asla çıkmaz.
+## Çökme raporları
+
+Bu bölüm yalnızca iPhone uygulaması için geçerlidir. Android uygulaması çökme raporu göndermez.
+
+Tazkir, çökmeleri bulup düzeltmek için bir Google hizmeti olan Firebase Crashlytics'i kullanır.
+Uygulama çöktüğünde, genellikle uygulamayı bir sonraki açışınızda, Google'a otomatik olarak bir
+rapor gönderilir. Raporda hata ve kodda nerede oluştuğu, uygulama sürümü, telefonunuzun modeli
+ve işletim sistemi, telefonun o anki durumu (boş bellek ve depolama, pil, ekran yönü gibi), saat
+ve uygulamanın bu kurulumuna ait rastgele bir tanımlayıcı bulunur. Her internet isteği gibi,
+IP adresinizi de Google'a gösterir. Konumunuzu, ayarlarınızı, yer imlerinizi veya sayaçlarınızı
+içermez; raporu ilişkilendirecek bir hesap ya da ad da yoktur.
+
+Bu raporları yalnızca uygulamayı düzeltmek için kullanırız. Google onları bizim adımıza işler ve
+90 gün saklar. Firebase'in verileri nasıl işlediği firebase.google.com/support/privacy adresinde anlatılır.
+
+Uygulama ayrıca son çökmenin kısa bir raporunu telefonunuza kaydeder; isterseniz bunu bize
+e-postayla gönderebilirsiniz.
 
 ## Konum
 
@@ -41,10 +56,7 @@ da kariyi ve sureyi ele verir. İstek sizi tanımlayan hiçbir şey taşımaz: n
 tanımlayıcısı, ne de çerez. GitHub'ın bu tür istekler hakkında ne sakladığını kendi gizlilik
 bildirimi anlatır: docs.github.com/site-policy/privacy-policies/github-general-privacy-statement.
 
-Tilavetle ilgili herhangi bir şeyi bir kez açtıktan sonra — kari listesi, Tilavet ayarları ya da
-bir indirme — uygulama ayrıca günde bir kez, aynı depodan güncellenmiş bir kari listesi olup olmadığını kontrol eder. Bu
-istek herkes için aynıdır ve IP adresinizden başka hiçbir şeyi ele vermez. Tilaveti ilk kez
-kullanana kadar uygulama hiçbir ağ isteği yapmaz.
+Tilavetle ilgili herhangi bir şeyi bir kez açtıktan sonra — kari listesi, Tilavet ayarları ya da bir indirme — uygulama ayrıca günde bir kez, aynı depodan güncellenmiş bir kari listesi olup olmadığını kontrol eder. Bu istek herkes için aynıdır ve IP adresinizden başka hiçbir şeyi ele vermez. Tilaveti ilk kez kullanana kadar uygulama tilavet için hiçbir ağ isteği yapmaz.
 
 İndirilen tilavetler, Ayarlar › Kur'an › Tilavet › İndirilenler altından her kari için ayrı
 ayrı silinebilir.
@@ -71,9 +83,9 @@ zaman görünmez.
 
 - Hesap, oturum açma ya da profil yok.
 - Reklam ve reklam tanımlayıcısı yok.
-- Analiz, çökme raporlaması ya da kullanım istatistiği yok.
-- İnternete bağlanan üçüncü taraf SDK yok.
-- Veri satışı ya da paylaşımı yok, çünkü satılacak veya paylaşılacak veri yok.
+- Analiz ya da kullanım istatistiği yok.
+- Firebase Crashlytics dışında internete bağlanan üçüncü taraf SDK yok.
+- Veri satışı yok; çökme raporlarının bizim adımıza Google tarafından işlenmesi dışında paylaşım da yok.
 
 Telefonunuz kendi ayarları uyarınca Google'a ya da Apple'a çökme raporu gönderebilir; bunlar
 telefondan gelir, Tazkir'dan değil ve çökmenin teknik ayrıntılarının ötesinde size ait hiçbir şey
@@ -81,7 +93,7 @@ içermez.
 
 ## Çocuklar
 
-Tazkir hiç kimseden, hiçbir yaşta veri toplamaz.
+Tazkir'nın, kaç yaşında olursa olsun herhangi birinden topladığı tek veri yukarıda anlatılan çökme raporlarıdır.
 
 ## Değişiklikler
 

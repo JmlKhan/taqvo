@@ -117,8 +117,8 @@
     <string name="about_privacy_label">MAXFIYLIK</string>
     <string name="about_stays_title">Telefoningizda qoladi</string>
     <string name="about_stays_body">Joylashuv, sozlamalar, xatchoplar va hisoblar undan hech qachon chiqmaydi.</string>
-    <string name="about_online_title">Faqat so‘raganingizda internetga ulanadi</string>
-    <string name="about_online_body">Internet bitta narsa uchun ishlatiladi: siz yuklab olishni tanlagan qiroatlar, Tazkir’ning GitHub’dagi ochiq omboridan.</string>
+    <string name="about_online_title">Internet nima uchun kerak</string>
+    <string name="about_online_body">Siz yuklab olishni tanlagan qiroatlar Tazkir’ning GitHub’dagi ochiq omboridan keladi. iPhone’da nosozlik hisobotlari Google Firebase’ga yuboriladi.</string>
     <string name="about_nothing_title">Hisob yo‘q, analitika yo‘q</string>
     <string name="about_nothing_body">Ro‘yxatdan o‘tish shart emas.</string>
     <string name="about_privacy_policy">Maxfiylik siyosati</string>
@@ -127,8 +127,8 @@
     <string name="about_licence">Litsenziya</string>
     <string name="about_licence_value">GPL-3.0</string>
     <string name="about_website">Veb-sayt</string>
-    <string name="about_website_value">taqwa.world</string>
-    <string name="about_icon_open_website">taqwa.world’ni ochish</string>
+    <string name="about_website_value">GitHub</string>
+    <string name="about_icon_open_website">GitHub’ni ochish</string>
     <string name="about_report_problem">Muammo haqida xabar berish</string>
     <string name="settings_widgets">Vidjetlar</string>
     <string name="settings_widgets_all">Hammasi qo‘shilgan</string>

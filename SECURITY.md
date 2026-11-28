@@ -1,8 +1,9 @@
 # Security policy
 
-Tazkir's promise is that nothing about you leaves your phone. There is no account, no analytics
-and no tracking, and there is no server behind the app at all. The one network use is
-downloading the Quran recitations you ask for. A security problem is anything that could break
+Tazkir's promise is that nothing about you leaves your phone beyond the iPhone crash reports described
+in [PRIVACY.md](PRIVACY.md). There is no account, no analytics
+and no tracking, and there is no server behind the app at all. The network is used for
+those crash reports and for downloading the Quran recitations you ask for. A security problem is anything that could break
 that promise or harm the people who use the app, and reports are very welcome.
 
 ## Reporting a vulnerability

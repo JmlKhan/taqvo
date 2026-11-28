@@ -1,10 +1,10 @@
 # Politique de confidentialité de Tazkir
 
-_Dernière mise à jour le 29 septembre 2026. S’applique à Tazkir 1.0.0 et aux versions ultérieures sur Android et iOS._
+_Dernière mise à jour le 28 novembre 2026. S’applique à Tazkir 1.0.0 et aux versions ultérieures sur Android et iOS._
 
 Tazkir est une application islamique gratuite, sans compte, sans publicité et sans outil d’analyse. Elle
-fonctionne hors ligne. La seule chose pour laquelle elle utilise Internet est le téléchargement
-des récitations du Coran, et uniquement lorsque vous le lui demandez.
+fonctionne hors ligne. Elle utilise Internet pour deux choses : envoyer des rapports de plantage
+quand un problème survient, et télécharger les récitations du Coran lorsque vous le lui demandez.
 
 ## Ce qui reste sur votre téléphone
 
@@ -19,9 +19,24 @@ Tout ce que l’application sait est enregistré sur votre appareil et nulle par
 Rien de tout cela ne nous est envoyé, ni à qui que ce soit. Il n’y a aucun serveur derrière Tazkir
 et aucun compte à créer. Supprimer l’application supprime tout cela.
 
-Si Tazkir plante, elle enregistre un rapport technique sur votre téléphone (la version de
-l’application, le modèle de votre téléphone et l’erreur, rien d’autre). Il ne quitte jamais le
-téléphone, sauf si vous choisissez de nous l’envoyer par e-mail.
+## Rapports de plantage
+
+Cette section ne concerne que l’application iPhone. L’application Android n’envoie aucun rapport de plantage.
+
+Tazkir utilise Firebase Crashlytics, un service de Google, pour trouver et corriger les
+plantages. Quand l’application plante, un rapport est envoyé automatiquement à Google, en général
+à la prochaine ouverture. Il contient l’erreur et l’endroit du code où elle s’est produite, la
+version de l’application, le modèle et le système de votre téléphone, l’état du téléphone à ce
+moment-là (mémoire et stockage libres, batterie, orientation de l’écran, etc.), l’heure et un
+identifiant aléatoire de cette installation. Comme toute requête Internet, il montre aussi à
+Google votre adresse IP. Il ne contient ni votre position, ni vos paramètres, signets ou
+compteurs, et il n’y a ni compte ni nom auquel le rattacher.
+
+Nous n’utilisons ces rapports que pour corriger l’application. Google les traite pour nous et les
+conserve 90 jours. Le traitement des données par Firebase est décrit sur firebase.google.com/support/privacy.
+
+L’application enregistre aussi sur votre téléphone un court rapport de son dernier plantage, que
+vous pouvez nous envoyer par e-mail si vous le souhaitez.
 
 ## Position
 
@@ -44,11 +59,7 @@ identifie : aucun compte, aucun identifiant d’appareil, aucun cookie. La dé
 confidentialité de GitHub couvre ce que GitHub conserve de telles requêtes :
 docs.github.com/site-policy/privacy-policies/github-general-privacy-statement.
 
-Une fois que vous avez ouvert quoi que ce soit qui touche à la récitation, que ce soit la liste
-des récitateurs, les paramètres de Récitation ou un téléchargement, l’application vérifie aussi une
-fois par jour s’il existe une liste de récitateurs plus récente, depuis le même dépôt. Cette
-requête est la même pour tout le monde et ne révèle rien d’autre que votre adresse IP. Tant que
-vous n’avez pas utilisé la récitation une première fois, l’application ne fait aucune requête réseau.
+Une fois que vous avez ouvert quoi que ce soit qui touche à la récitation, que ce soit la liste des récitateurs, les paramètres de Récitation ou un téléchargement, l’application vérifie aussi une fois par jour s’il existe une liste de récitateurs plus récente, depuis le même dépôt. Cette requête est la même pour tout le monde et ne révèle rien d’autre que votre adresse IP. Tant que vous n’avez pas utilisé la récitation une première fois, l’application ne fait aucune requête réseau pour la récitation.
 
 Les récitations téléchargées peuvent être supprimées récitateur par récitateur dans Paramètres ›
 Coran › Récitation › Téléchargements.
@@ -77,9 +88,9 @@ et cette sauvegarde est chiffrée par Apple et ne nous est jamais visible.
 
 - Aucun compte, aucune connexion, aucun profil.
 - Aucune publicité et aucun identifiant publicitaire.
-- Aucun outil d’analyse, aucun rapport de plantage, aucune statistique d’utilisation.
-- Aucun SDK tiers qui communique avec Internet.
-- Aucune vente ni aucun partage de données, puisqu’il n’y en a aucune à vendre ou à partager.
+- Aucun outil d’analyse ni statistique d’utilisation.
+- Aucun SDK tiers qui communique avec Internet, hormis Firebase Crashlytics.
+- Aucune vente de données, et aucun partage au-delà du traitement des rapports de plantage par Google pour notre compte.
 
 Votre téléphone peut envoyer des rapports de plantage à Google ou à Apple selon ses propres
 paramètres ; ceux-ci viennent du téléphone, et non de Tazkir, et ne contiennent rien qui vous
@@ -87,7 +98,7 @@ appartienne au-delà des détails techniques du plantage.
 
 ## Enfants
 
-Tazkir ne collecte aucune donnée de qui que ce soit, quel que soit son âge.
+Les seules données que Tazkir collecte, quel que soit l’âge de la personne, sont les rapports de plantage décrits ci-dessus.
 
 ## Modifications
 

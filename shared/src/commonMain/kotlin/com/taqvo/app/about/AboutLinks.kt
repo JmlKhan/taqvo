@@ -2,8 +2,8 @@ package com.taqvo.app.about
 
 /**
  * Where the About screen's links go (privacy spec §6.3). One place to change when the
- * repository moves or taqwa.world hosts the policy. The repository has been public since
- * 13 September 2026, so all of them resolve; the store forms carry the policy one.
+ * repository moves or the app gets a website of its own; until then the GitHub repository
+ * stands in for one.
  *
  * Also where About Tazkir's "Rate Tazkir" and "Share Tazkir" buttons go (privacy spec §6.5): the
  * store pages and the line the share sheet carries.
@@ -11,13 +11,13 @@ package com.taqvo.app.about
 object AboutLinks {
     /** Where "Report a problem" and the crash sheet address their email; the site and the policy say the same. */
     const val SUPPORT_EMAIL = "jmlkhon17@gmail.com"
-    const val WEBSITE = "https://taqwa.world/"
+    const val WEBSITE = "https://github.com/JmlKhan/taqvo"
     const val PRIVACY_POLICY = "https://github.com/JmlKhan/taqvo/blob/main/PRIVACY.md"
     const val SOURCE = "https://github.com/JmlKhan/taqvo"
     const val LICENCE = "https://github.com/JmlKhan/taqvo/blob/main/LICENSE"
 
     /** Tazkir's Apple ID in App Store Connect; the README, the site's badge and `site/stores.json` link the same page. */
-    const val APP_STORE_ID = "6814975544"
+    const val APP_STORE_ID = "6831305340"
 
     /** The Android application id, which is also what Google Play files the listing under. */
     const val PLAY_PACKAGE = "com.taqvo.app"
@@ -44,15 +44,18 @@ object AboutLinks {
 
     /**
      * What "Share Tazkir" hands the share sheet: the translated one-line description, then the
-     * site in the app's language on its own line, so the reader on the other end lands on the
-     * half of the site written in the language the sender uses. The site, not a store: it links
-     * both stores and the sender cannot know which phone the reader has.
+     * website on its own line. Not a store: the sender cannot know which phone the reader has.
      */
-    fun shareMessage(line: String, languageCode: String): String = line + "\n" + website(languageCode)
+    fun shareMessage(line: String): String = line + "\n" + WEBSITE
 
-    /** The site speaks the app's seven languages, English at the root; open the one the app is in. */
-    fun website(languageCode: String): String = if (languageCode == "en") WEBSITE else "$WEBSITE$languageCode/"
+    /** The languages with a `PRIVACY.<code>.md` beside the English policy. */
+    private val POLICY_TRANSLATIONS = setOf("ar", "bn", "fr", "id", "tr", "ur")
 
-    /** The same policy as [PRIVACY_POLICY], rendered by the site in the app's language. */
-    fun privacyPolicy(languageCode: String): String = website(languageCode) + "privacy/"
+    /** [PRIVACY_POLICY] in the app's language where there is a translation, otherwise in English. */
+    fun privacyPolicy(languageCode: String): String =
+        if (languageCode in POLICY_TRANSLATIONS) {
+            PRIVACY_POLICY.removeSuffix(".md") + ".$languageCode.md"
+        } else {
+            PRIVACY_POLICY
+        }
 }

@@ -24,7 +24,7 @@ class ContentRepositoryDbTest {
 
     @Test fun everyItemIsReadWithItsTopics() = runTest {
         val catalog = repo.catalog()
-        assertEquals(499, catalog.items.size)
+        assertEquals(257, catalog.items.size)
         assertEquals(13, catalog.topics.size)
         catalog.items.forEach { item ->
             assertTrue(item.topics.isNotEmpty() && item.topics.size <= 3, "${item.id} has ${item.topics}")
@@ -55,10 +55,10 @@ class ContentRepositoryDbTest {
         assertEquals(ContentLang.entries.map { it.tag }.toSet() + "ar", langs)
     }
 
-    @Test fun everyTopicHoldsEnoughForAFullBatchOnItsOwn() = runTest {
-        // A topic thinner than a batch would leave a reader weighted towards it seeing others early;
-        // the content spec's target is 40, and the floor here is what the feed actually needs.
-        repo.catalog().byTopic.forEach { (topic, items) -> assertTrue(items.size >= 20, "$topic has ${items.size}") }
+    @Test fun everyTopicHoldsAtLeastTenItems() = runTest {
+        // The curated set of 257 leaves some topics thinner than a batch; the engine passes a run-out
+        // topic's turn to the others, so the floor only guards against a topic being all but empty.
+        repo.catalog().byTopic.forEach { (topic, items) -> assertTrue(items.size >= 10, "$topic has ${items.size}") }
     }
 
     companion object {

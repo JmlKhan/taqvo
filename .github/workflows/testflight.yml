@@ -59,6 +59,36 @@ jobs:
           for plist in iosApp/iosApp/Info.plist iosApp/TaqvoWidget/Info.plist; do
             /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $BUILD_NUMBER" "$plist"
           done
+      # Adds Crashlytics to the Xcode project for this build only; the committed project does not
+      # have it. Firebase's own setup tool does the editing, pinned to one commit. It takes the
+      # "first" target, whose order is not fixed, so it is pointed at the app by name.
+      - name: Add Firebase Crashlytics
+        run: |
+          plist="$PWD/iosApp/iosApp/GoogleService-Info.plist"
+          [ -f "$plist" ] || { echo "iosApp/iosApp/GoogleService-Info.plist is missing" >&2; exit 1; }
+          tool="$RUNNER_TEMP/firebase-agent-skills"
+          git init -q "$tool"
+          git -C "$tool" fetch -q --depth 1 https://github.com/firebase/agent-skills.git 99954a30898bb5ddc8152ee10e124dc3b4106bf7
+          git -C "$tool" checkout -q FETCH_HEAD
+          package="$tool/skills/xcode-project-setup/scripts/xcode_spm_setup"
+          sed -i '' 's/nativeTargets\.first/nativeTargets.first(where: { $0.name == "iosApp" })/g' "$package/Sources/main.swift"
+          swift run --package-path "$package" xcode_spm_setup "$PWD/iosApp/iosApp.xcodeproj" \
+            https://github.com/firebase/firebase-ios-sdk 13.2.0 --plist "$plist" FirebaseCrashlytics FirebaseCore
+          # The tool exits 0 on some partial results, and a build without Crashlytics still
+          # succeeds, so what it wrote is checked here.
+          plutil -convert json -o "$RUNNER_TEMP/project.json" iosApp/iosApp.xcodeproj/project.pbxproj
+          python3 - "$RUNNER_TEMP/project.json" <<'PY'
+          import json, sys
+          objects = json.load(open(sys.argv[1]))["objects"]
+          app = next(o for o in objects.values() if o["isa"] == "PBXNativeTarget" and o["name"] == "iosApp")
+          linked = {objects[i]["productName"] for i in app.get("packageProductDependencies", [])}
+          assert {"FirebaseCrashlytics", "FirebaseCore"} <= linked, f"app target links only {linked}"
+          phases = [objects[i] for i in app["buildPhases"]]
+          assert any("Crashlytics/run" in p.get("shellScript", "") for p in phases), "no symbol upload script"
+          files = [objects[objects[f].get("fileRef", f)] for p in phases
+                   if p["isa"] == "PBXResourcesBuildPhase" for f in p["files"]]
+          assert any(f.get("path", "").endswith("GoogleService-Info.plist") for f in files), "plist not in the app"
+          PY
       - name: App Store Connect API key
         env:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}

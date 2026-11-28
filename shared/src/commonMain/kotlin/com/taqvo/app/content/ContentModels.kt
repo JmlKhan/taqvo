@@ -48,7 +48,7 @@ data class ContentItem(
 )
 
 /**
- * Every item and topic in content.db, held in memory: 499 short rows are cheaper to keep than to
+ * Every item and topic in content.db, held in memory: 257 short rows are cheaper to keep than to
  * query card by card, and the feed engine needs all of them to rank anyway.
  */
 class ContentCatalog(val items: List<ContentItem>, val topics: List<String>) {

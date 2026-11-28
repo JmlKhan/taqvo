@@ -1,0 +1,42 @@
+{
+  "brand": "Tazkir",
+  "tagline": "Every day with the words of Allah",
+  "brief": "Tazkir (تذكير, 'reminder') is a free, private, open-source Muslim companion: daily Quran verses, prayer times, qibla, adhkar and tasbeeh, in many languages. The old crescent-and-star was well made but belonged to every Islamic app. The new mark should be ownable, calm and sincere, keep the deep green and gold, and work from a 16 px favicon to a store listing.",
+  "adjectives": ["calm", "sincere", "daily", "trustworthy"],
+  "criteria": "Success: belongs to the name, not the category; readable at 16 px; works in one colour; keeps the green-and-gold recognition.",
+  "industry": "consumer-app",
+  "nav": ["Features", "Privacy", "Download"],
+  "brand_color": "#002D24",
+  "tile_color": "#002D24",
+  "greyscale": false,
+  "final": true,
+  "designer": "Tazkir",
+  "round": 2,
+  "concepts": [
+    {
+      "name": "Dhal",
+      "symbol": "../masters/tazkir-symbol-green.svg",
+      "lockup": "../masters/tazkir-horizontal-green.svg",
+      "stacked": "../masters/tazkir-stacked-green.svg",
+      "avatar": "../exports/symbol/tazkir-symbol-app-icon.svg",
+      "symbol_on_tile": "../masters/tazkir-symbol-small-gold.svg",
+      "stacked_on_tile": "../masters/tazkir-stacked-gold.svg",
+      "symbol_on_dark": "../masters/tazkir-symbol-gold.svg",
+      "lockup_on_dark": "../masters/tazkir-horizontal-gold.svg",
+      "stacked_on_dark": "../masters/tazkir-stacked-gold.svg",
+      "idea": "ذ (dhal), the root letter of dhikr and tazkir, which also reads as a person kneeling in prayer.",
+      "rationale": [
+        "Belongs to the name: no other app in the category can use it",
+        "One stroke system: the same rounded line and dot build the mark and the wordmark",
+        "Deep green and gold carry over the recognition of the old icon",
+        "Heavier small-size cut keeps the dot and gap open at 16 px"
+      ]
+    }
+  ],
+  "recommendation": "Adopt the Dhal mark across the app icon, splash, store listing and website, with the deep green and gold palette.",
+  "next_steps": [
+    "Native Arabic reader checks the letterform",
+    "Replace launcher icons, iOS AppIcon and LogoMark.kt",
+    "Update store artwork and the website favicon"
+  ]
+}

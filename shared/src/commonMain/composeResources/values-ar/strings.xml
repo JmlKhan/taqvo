@@ -140,8 +140,8 @@
     <string name="about_privacy_label">الخصوصية</string>
     <string name="about_stays_title">يبقى على هاتفك</string>
     <string name="about_stays_body">الموقع والإعدادات والعلامات والعدّاد لا تغادره.</string>
-    <string name="about_online_title">متصل فقط عندما تطلب</string>
-    <string name="about_online_body">يُستخدم الإنترنت لشيء واحد: التلاوات التي تختار تنزيلها، من مستودع Tazkir العام على GitHub.</string>
+    <string name="about_online_title">ما يتصل بالإنترنت</string>
+    <string name="about_online_body">التلاوات التي تختار تنزيلها تأتي من مستودع Tazkir العام على GitHub. وعلى iPhone تُرسل تقارير الأعطال إلى Google Firebase.</string>
     <string name="about_nothing_title">بلا حساب، بلا تحليلات</string>
     <string name="about_nothing_body">لا شيء لتسجيل الدخول إليه.</string>
     <string name="about_privacy_policy">سياسة الخصوصية</string>
@@ -150,8 +150,8 @@
     <string name="about_licence">الرخصة</string>
     <string name="about_licence_value">GPL-3.0</string>
     <string name="about_website">الموقع الإلكتروني</string>
-    <string name="about_website_value">taqwa.world</string>
-    <string name="about_icon_open_website">افتح taqwa.world</string>
+    <string name="about_website_value">GitHub</string>
+    <string name="about_icon_open_website">افتح GitHub</string>
     <string name="about_report_problem">الإبلاغ عن مشكلة</string>
 
     <!-- الإعدادات › الأدوات، وصفحة «عن Tazkir» (مواصفة إعادة تصميم الإعدادات، 30 أكتوبر 2026). قيمة صف
