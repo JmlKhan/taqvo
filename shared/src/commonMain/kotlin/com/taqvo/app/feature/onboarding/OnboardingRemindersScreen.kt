@@ -168,7 +168,7 @@ internal fun NotificationPreview(preview: AyahPreviewText?, modifier: Modifier =
             Modifier.size(38.dp).clip(RoundedCornerShape(9.dp)).background(colors.textPrimary),
             contentAlignment = Alignment.Center,
         ) {
-            Canvas(Modifier.size(28.dp)) { drawLogo(colors.background, colors.background) }
+            Canvas(Modifier.size(28.dp)) { drawLogo(colors.background) }
         }
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {

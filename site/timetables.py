@@ -51,14 +51,14 @@ SUPPORT_EMAIL = "jmlkhon17@gmail.com"
 MIHRAB = ('<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4.56 12.6V8.13c0-2.32 1.38-3.94 3.44-4.75 '
           '2.06.81 3.44 2.43 3.44 4.75v4.47" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" '
           'stroke-linejoin="round"/><circle cx="8" cy="6.3" r="0.95" fill="currentColor"/></svg>')
-# The same glyph with the app icon's amber dot: the card's foot and the app section's tile.
-MIHRAB_LIT = '<svg viewBox="106 94 221 221" fill="none" aria-hidden="true"><path d="M240 100A104.1 104.1 0 1 0 318 232A87.2 87.2 0 1 1 240 100Z" fill="var(--ring)"/><polygon points="252.0,143.0 255.4,176.7 271.1,165.9 260.3,181.6 294.0,185.0 260.3,188.4 271.1,204.1 255.4,193.3 252.0,227.0 248.6,193.3 232.9,204.1 243.7,188.4 210.0,185.0 243.7,181.6 232.9,165.9 248.6,176.7" fill="var(--ring)"/></svg>'
+# The app's mark (the dhal, ذ, small cut) in the accent colour: the card's foot and the app section's tile.
+MIHRAB_LIT = '<svg viewBox="6.11 3.11 229.79 229.79" fill="none" aria-hidden="true"><path d="M65.62,140.38 L141.62,216.38 A26,26 0 0 0 178.38,179.62 L102.38,103.62 A26,26 0 0 0 65.62,140.38 Z M160,172 L84,172 A26,26 0 0 0 84,224 L160,224 A26,26 0 0 0 160,172 Z M56,38 A28,28 0 1 0 112,38 A28,28 0 1 0 56,38 Z" fill="var(--ring)"/></svg>'
 CHEVRON = ('<svg class="chev" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" '
            'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg>')
 CHECK = ('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" '
          'stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 10 17.5 19 7"/></svg>')
-# The Tazkir mark (the crescent and star, as on the home page) for the foot of a printed month.
-PRINT_MARK = '<svg class="pf-mark" viewBox="106 94 221 221" fill="none" aria-hidden="true"><path d="M240 100A104.1 104.1 0 1 0 318 232A87.2 87.2 0 1 1 240 100Z" fill="#E3A21C"/><polygon points="252.0,143.0 255.4,176.7 271.1,165.9 260.3,181.6 294.0,185.0 260.3,188.4 271.1,204.1 255.4,193.3 252.0,227.0 248.6,193.3 232.9,204.1 243.7,188.4 210.0,185.0 243.7,181.6 232.9,165.9 248.6,176.7" fill="#E3A21C"/></svg>'
+# The Tazkir mark (the dhal, ذ, in its small cut) for the foot of a printed month.
+PRINT_MARK = '<svg class="pf-mark" viewBox="6.11 3.11 229.79 229.79" fill="none" aria-hidden="true"><path d="M65.62,140.38 L141.62,216.38 A26,26 0 0 0 178.38,179.62 L102.38,103.62 A26,26 0 0 0 65.62,140.38 Z M160,172 L84,172 A26,26 0 0 0 84,224 L160,224 A26,26 0 0 0 160,172 Z M56,38 A28,28 0 1 0 112,38 A28,28 0 1 0 56,38 Z" fill="#E0A93B"/></svg>'
 SEARCH = ('<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" '
           'stroke-width="1.8"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>')
 PRINTER = ('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" '
