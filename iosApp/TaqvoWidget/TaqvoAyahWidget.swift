@@ -201,9 +201,9 @@ struct AyahTimelineProvider: TimelineProvider {
         )
     }
 
-    /// Ar-Ra'd 13:28 — for the widget gallery alone, in the gallery's own language.
+    /// Ar-Ra'd 13:28 — for the widget gallery alone, in the app's language.
     static func sampleEntry(background: WidgetBackground) -> AyahEntry {
-        let tag = Locale.current.language.languageCode?.identifier ?? "en"
+        let tag = TaqvoLanguage.tagOrDevice
         // The sample translation is the Arabic tafsir only for Arabic itself; the footer's
         // "name alone" rule covers every Arabic-script interface (Arabic, Urdu).
         let arabic = tag.hasPrefix("ar")
@@ -435,6 +435,7 @@ struct TaqvoAyahWidgetView: View {
     /// A string from the extension's own table, or [fallback] when this file is running inside the
     /// app (the `-taqvoWidgetPreview` route), where that table is absent.
     private func localized(_ key: String, fallback: String) -> String {
+        if let value = TaqvoLanguage.string(key) { return value }
         let localized = Bundle.main.localizedString(forKey: key, value: key, table: nil)
         return localized == key ? fallback : localized
     }
@@ -447,7 +448,7 @@ struct TaqvoAyahWidgetView: View {
     /// the `-taqvoWidgetPreview` route would otherwise draw the raw key. The fallback is the same
     /// copy `Localizable.strings` carries.
     private var placeholderText: String {
-        let arabic = Locale.current.language.languageCode?.identifier.hasPrefix("ar") ?? false
+        let arabic = TaqvoLanguage.isArabic
         return localized("ayah_widget_placeholder", fallback: arabic ? "افتح Tazkir مرة لتحميل آية اليوم" : "Open Tazkir once to load today’s ayah")
     }
 

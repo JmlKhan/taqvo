@@ -30,6 +30,7 @@ import com.taqvo.app.ayah.forAyahFormat
 import java.time.LocalDate
 import java.util.Locale
 import com.taqvo.app.i18n.UiLanguage
+import com.taqvo.app.i18n.UzbekCyrillic
 
 /**
  * The daily-ayah home-screen widget (design spec §6): one Uthmani ayah, its translation and the
@@ -249,8 +250,8 @@ private fun AyahWidgetContent(render: AyahWidgetRender) {
         val surahName = if (UiLanguage.of(render.languageTag).arabicScript) entry.surahArabic else entry.surahLatin
         val ayahNumber = WidgetDigits.localize(entry.ayah.toString(), render.arabicIndicDigits, render.languageTag)
         val label = AyahWidgetSpeech.label(
-            context.getString(R.string.widget_ayah_label),
-            context.getString(R.string.widget_ayah_a11y_reference, surahName, ayahNumber),
+            widgetString(context, render.languageTag, R.string.widget_ayah_label),
+            widgetString(context, render.languageTag, R.string.widget_ayah_a11y_reference, surahName, ayahNumber),
             if (render.showTranslation) entry.translation else null,
         )
         Image(
@@ -262,4 +263,21 @@ private fun AyahWidgetContent(render: AyahWidgetRender) {
             contentScale = ContentScale.Fit,
         )
     }
+}
+
+/**
+ * One of this module's string resources in [languageTag], the app's language as the mirror
+ * records it. `context.getString` alone answers in the phone's language (or the system's per-app
+ * one), which is not the language the reader chose in the app's Settings. Uzbek in Cyrillic has no
+ * resource folder of its own: as everywhere in the app, it is the Latin copy run through
+ * [UzbekCyrillic] — the template only, so the arguments are kept as they were given.
+ */
+internal fun widgetString(context: Context, languageTag: String, id: Int, vararg args: Any): String {
+    if (languageTag.isBlank()) return context.getString(id, *args)
+    val cyrillic = UiLanguage.of(languageTag) == UiLanguage.UZBEK_CYRILLIC
+    val locale = Locale.forLanguageTag(if (cyrillic) "uz" else languageTag)
+    val config = Configuration(context.resources.configuration).apply { setLocale(locale) }
+    val template = context.createConfigurationContext(config).getString(id)
+    val localized = if (cyrillic) UzbekCyrillic.fromLatin(template) else template
+    return if (args.isEmpty()) localized else String.format(locale, localized, *args)
 }

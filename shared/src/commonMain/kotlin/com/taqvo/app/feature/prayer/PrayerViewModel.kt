@@ -22,7 +22,6 @@ import com.taqvo.app.hijri.HijriFormatter
 import com.taqvo.app.hijri.TabularHijriCalendar
 import com.taqvo.app.i18n.EnglishPlatformFormat
 import com.taqvo.app.i18n.PlatformFormat
-import com.taqvo.app.i18n.createPlatformFormat
 import com.taqvo.app.prayer.ClockChanges
 import com.taqvo.app.prayer.ClockWarning
 import com.taqvo.app.prayer.PrayerTimesEngine
@@ -123,7 +122,7 @@ class PrayerViewModel(
     private val widgetStore: () -> KeyValueStore = { createWidgetKeyValueStore() },
     // Suspending because its default reads the stored clock format, and its one caller, refresh(),
     // already suspends: the mirror's clock strings are written in the format the reader chose.
-    private val widgetFormat: suspend () -> PlatformFormat = { createPlatformFormat(settings.clockFormat.first()) },
+    private val widgetFormat: suspend () -> PlatformFormat = { settings.platformFormat() },
     private val onWidgetsChanged: () -> Unit = { refreshWidgets() },
     /**
      * Called once the one-time backfill has written a location's country or region, which can

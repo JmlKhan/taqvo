@@ -19,6 +19,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import com.taqvo.app.di.AppContainer
 import com.taqvo.app.feature.recitation.RecitationController
+import com.taqvo.app.i18n.AppLanguage
 import com.taqvo.app.i18n.PlatformFormat
 import com.taqvo.app.i18n.UiLanguage
 import com.taqvo.app.adhkar.AdhkarCatalogue
@@ -170,29 +171,25 @@ internal fun RecitationLibraryStartUp(
     }
 }
 
+/**
+ * The other two things written in the interface language outside the composition: the
+ * notifications already armed (title, body and channel names are baked at schedule time) and the
+ * prayer widgets' mirror. Both would otherwise keep the previous language after the reader picks
+ * another in Settings, until the next cold start or the twice-daily top-up.
+ *
+ * Called from `App`, *outside* [com.taqvo.app.i18n.ProvideAppLanguage]: a language change rebuilds
+ * everything inside that under a new key, which would reset the remembered language below to the
+ * new one and so never see a change. Skipped on the first composition: the cold-start path already
+ * reschedules and the Prayer screen writes its own mirror. Both are rebuilt from Settings, so they
+ * are in the new language whatever the platform's locale is at that moment.
+ */
 @Composable
-internal fun LanguageChangeReschedule(
-    uiLanguage: String,
-    container: AppContainer,
-    settings: SettingsRepository,
-    platformFormat: PlatformFormat,
-) {
-    // The other two things written in the interface language outside the composition: the
-    // notifications already armed (title, body and channel names are baked at schedule time)
-    // and the prayer widgets' mirror (written by the Prayer screen's view model, which only exists
-    // while the Prayer tab is on screen). Both would otherwise keep the previous language after an
-    // in-place switch — the normal case on Android 13+, where the per-app language page returns to
-    // a process that is still alive — until the next cold start or the twice-daily top-up. Skipped
-    // on the first composition: the cold-start path already reschedules and the Prayer screen
-    // writes its own mirror.
-    val languageAtStart = remember { uiLanguage }
-    var lastLanguageApplied by remember { mutableStateOf(languageAtStart) }
-    LaunchedEffect(uiLanguage) {
-        if (uiLanguage == lastLanguageApplied) return@LaunchedEffect
-        lastLanguageApplied = uiLanguage
-        container.notificationCoordinator.reschedule(com.taqvo.app.notifications.RescheduleTrigger.SETTINGS_CHANGED)
-        com.taqvo.app.widget.WidgetMirrorRefresher.refresh(settings, container.prayerTimesEngine, format = platformFormat)
-        refreshWidgets()
+internal fun LanguageChangeReschedule(language: AppLanguage, container: AppContainer) {
+    var lastLanguageApplied by remember { mutableStateOf(language) }
+    LaunchedEffect(language) {
+        if (language == lastLanguageApplied) return@LaunchedEffect
+        lastLanguageApplied = language
+        refreshForNewTimes(container, container.settingsRepository)
     }
 }
 

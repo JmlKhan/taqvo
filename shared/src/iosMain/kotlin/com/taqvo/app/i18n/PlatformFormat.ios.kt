@@ -14,6 +14,8 @@ import platform.Foundation.NSNumberFormatterDecimalStyle
 import platform.Foundation.currentLocale
 import platform.Foundation.localizedStringForLanguageCode
 import platform.Foundation.preferredLanguages
+import com.taqvo.app.widget.AppLanguageMirror
+import com.taqvo.app.widget.createWidgetKeyValueStore
 
 /**
  * `internal`, and taking the locale and the preferred language, so the simulator test can build it
@@ -117,4 +119,10 @@ internal class IosPlatformFormat(
     }
 }
 
-actual fun createPlatformFormat(clockFormat: ClockFormat): PlatformFormat = IosPlatformFormat(clockFormat)
+actual fun createPlatformFormat(clockFormat: ClockFormat, languageTag: String?): PlatformFormat {
+    // The UI's choice first; then, in a launch the UI has not run in (a background refresh), the
+    // one it last recorded; the phone's own only before the app has ever applied one.
+    val tag = languageTag ?: appLanguageTag ?: AppLanguageMirror.read(createWidgetKeyValueStore())
+        ?: return IosPlatformFormat(clockFormat)
+    return IosPlatformFormat(clockFormat, currentLocale = NSLocale(localeIdentifier = tag), preferredLanguage = tag)
+}

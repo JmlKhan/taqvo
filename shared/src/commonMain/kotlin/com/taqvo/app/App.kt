@@ -81,7 +81,11 @@ fun App(container: AppContainer) {
     val language: AppLanguage? by container.settingsRepository.appLanguage.collectAsState(initial = null)
     // Held out here so a change of language, which rebuilds everything below, keeps the reader's place.
     val navigator = remember { Navigator(Screen.Feed) }
-    language?.let { ProvideAppLanguage(it) { AppContent(container, navigator) } }
+    language?.let {
+        ProvideAppLanguage(it) { AppContent(container, navigator) }
+        // Out here, not in AppContent, so it outlives the rebuild a language change causes.
+        LanguageChangeReschedule(it, container)
+    }
 }
 
 @Composable
@@ -253,13 +257,6 @@ private fun AppContent(container: AppContainer, navigator: Navigator) {
 
     RecitationLibraryStartUp(
         container = container,
-    )
-
-    LanguageChangeReschedule(
-        uiLanguage = uiLanguage,
-        container = container,
-        settings = settings,
-        platformFormat = platformFormat,
     )
 
     AyahPoolMirror(

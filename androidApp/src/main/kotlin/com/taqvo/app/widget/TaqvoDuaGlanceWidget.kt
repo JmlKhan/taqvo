@@ -113,7 +113,9 @@ private fun DuaWidgetContent(render: DuaWidgetRender) {
         val ink = Color(render.colors.textArgb)
         // A short cell keeps the Arabic and its reference; the translation needs the height.
         val roomy = size.height >= 150.dp
-        val reference = context.getString(
+        val reference = widgetString(
+            context,
+            render.languageTag,
             R.string.widget_dua_reference,
             WidgetDigits.localize(entry.hisn.toString(), render.arabicIndicDigits, render.languageTag),
         )

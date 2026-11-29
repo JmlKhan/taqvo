@@ -54,11 +54,19 @@ interface PlatformFormat {
 }
 
 /**
- * The device's formatter, writing clock times in [clockFormat]. The default is declared here and
- * only here — Kotlin forbids a default on an `actual` — so every existing `createPlatformFormat()`
- * call keeps its 24-hour behaviour.
+ * The formatter, writing clock times in [clockFormat] and words and digits in [languageTag]. The
+ * defaults are declared here and only here — Kotlin forbids a default on an `actual` — so every
+ * existing `createPlatformFormat()` call keeps its 24-hour behaviour.
+ *
+ * A null [languageTag] means the app's language as last applied: the one the UI set, or, in a
+ * process the UI has not run in (a boot receiver, a background refresh, a widget), the one
+ * [com.taqvo.app.widget.AppLanguageMirror] recorded — never simply the phone's, which is only the
+ * fallback before the app has run once. Pass a tag when the caller has read it from Settings.
  */
-expect fun createPlatformFormat(clockFormat: ClockFormat = ClockFormat.TWENTY_FOUR_HOUR): PlatformFormat
+expect fun createPlatformFormat(
+    clockFormat: ClockFormat = ClockFormat.TWENTY_FOUR_HOUR,
+    languageTag: String? = null,
+): PlatformFormat
 
 /**
  * Built once per process rather than per composable: constructing a locale-aware number

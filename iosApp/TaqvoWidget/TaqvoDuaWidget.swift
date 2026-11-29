@@ -84,7 +84,7 @@ struct DuaTimelineProvider: TimelineProvider {
 
     /// Hisn al-Muslim 91, for the gallery alone.
     static func sampleEntry(background: WidgetBackground) -> DuaEntry {
-        let tag = Locale.current.language.languageCode?.identifier ?? "en"
+        let tag = TaqvoLanguage.tagOrDevice
         let entry = DuaPoolEntry(
             hisn: 91,
             arabic: "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ",
@@ -115,7 +115,7 @@ struct TaqvoDuaWidgetView: View {
             if let dua = entry.entry {
                 card(dua)
             } else {
-                Text(NSLocalizedString("dua_widget_placeholder", comment: ""))
+                Text((TaqvoLanguage.string("dua_widget_placeholder") ?? NSLocalizedString("dua_widget_placeholder", comment: "")))
                     .font(.system(size: 14))
                     .multilineTextAlignment(.center)
                     .foregroundColor(textColor.opacity(0.62))
@@ -130,7 +130,7 @@ struct TaqvoDuaWidgetView: View {
         let number = WidgetDigits.shared.localize(
             text: "\(dua.hisn)", nativeDigits: entry.arabicIndicDigits, languageTag: entry.languageTag
         )
-        let reference = String(format: NSLocalizedString("dua_widget_reference", comment: ""), number)
+        let reference = String(format: (TaqvoLanguage.string("dua_widget_reference") ?? NSLocalizedString("dua_widget_reference", comment: "")), number)
         return VStack(spacing: 8) {
             Spacer(minLength: 0)
             // The OS face, as the adhkar page sets a supplication; it shrinks rather than cuts.
@@ -159,7 +159,7 @@ struct TaqvoDuaWidgetView: View {
         // One stop: the reference, then the translation. A supplication is not the Quran, so the
         // Arabic may be read too, but VoiceOver's Arabic voice is often absent; the meaning comes first.
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel([NSLocalizedString("dua_widget_name", comment: ""), reference, dua.translation]
+        .accessibilityLabel([(TaqvoLanguage.string("dua_widget_name") ?? NSLocalizedString("dua_widget_name", comment: "")), reference, dua.translation]
             .filter { !$0.isEmpty }.joined(separator: ". "))
     }
 }

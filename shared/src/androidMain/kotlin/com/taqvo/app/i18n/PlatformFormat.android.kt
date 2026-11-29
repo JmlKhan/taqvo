@@ -10,6 +10,8 @@ import java.time.format.DateTimeFormatterBuilder
 import java.time.format.DecimalStyle
 import java.time.format.FormatStyle
 import java.util.Locale
+import com.taqvo.app.widget.AppLanguageMirror
+import com.taqvo.app.widget.createWidgetKeyValueStore
 
 /**
  * `internal` with a locale parameter so the host test can build it for a given locale; the app
@@ -90,4 +92,8 @@ internal class AndroidPlatformFormat(
     }
 }
 
-actual fun createPlatformFormat(clockFormat: ClockFormat): PlatformFormat = AndroidPlatformFormat(clockFormat = clockFormat)
+actual fun createPlatformFormat(clockFormat: ClockFormat, languageTag: String?): PlatformFormat {
+    val tag = languageTag ?: AppLanguageMirror.read(createWidgetKeyValueStore())
+    val locale = tag?.let(Locale::forLanguageTag) ?: Locale.getDefault()
+    return AndroidPlatformFormat(locale = locale, clockFormat = clockFormat)
+}

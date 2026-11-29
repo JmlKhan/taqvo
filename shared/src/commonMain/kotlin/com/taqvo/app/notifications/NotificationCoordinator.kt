@@ -10,7 +10,6 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import com.taqvo.app.domain.GeoLocation
 import com.taqvo.app.i18n.PlatformFormat
-import com.taqvo.app.i18n.createPlatformFormat
 import com.taqvo.app.prayer.PrayerTimesEngine
 import com.taqvo.app.settings.SettingsRepository
 import kotlin.time.Duration.Companion.days
@@ -87,10 +86,10 @@ class NotificationCoordinator(
         val windowDays = NotificationPlanner.windowDaysFor(capacity, notificationSettings, perDay)
         // Resolved here, at schedule time, rather than injected: a reschedule can be triggered
         // from a boot receiver or a background task, where there is no composition to read a
-        // locale from and the device's own default is the only truth available. The clock format
-        // is read from the repository for the same reason: the times baked into the notification
-        // text are written now, days before they fire, in the format the reader has chosen.
-        val format = createPlatformFormat(settingsRepository.clockFormat.first())
+        // locale from. The language and clock format are both read from the repository, never the
+        // platform's: in a background process the platform is still in the phone's language, and
+        // the text baked in now is what the reader sees days later, in the app's language.
+        val format = settingsRepository.platformFormat()
         val done = if (notificationSettings.adhkar) doneAdhkar() else emptySet()
         val from = now()
         val ayahs = if (perDay > 0) ayahReminders(from, location.timeZoneId, windowDays + 1, format) else emptyList()

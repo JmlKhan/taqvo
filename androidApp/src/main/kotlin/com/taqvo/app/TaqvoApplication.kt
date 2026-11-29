@@ -1,6 +1,9 @@
 package com.taqvo.app
 
 import android.app.Application
+import com.taqvo.app.widget.AppLanguageMirror
+import com.taqvo.app.widget.createWidgetKeyValueStore
+import java.util.Locale
 import com.taqvo.app.crash.crashLogStore
 import com.taqvo.app.crash.installCrashHandler
 import com.taqvo.app.notifications.NotificationTopUpWorker
@@ -22,6 +25,10 @@ class TaqvoApplication : Application() {
     override fun onCreate() {
         super.onCreate()
         appContext = applicationContext
+        // The app's own language, not the phone's, for everything this process does before (or
+        // without) the UI: receivers, the top-up worker and the widgets. The UI sets it again
+        // from Settings when it starts; the mirror is what it last set.
+        AppLanguageMirror.read(createWidgetKeyValueStore())?.let { Locale.setDefault(Locale.forLanguageTag(it)) }
         // First, so that a crash anywhere below is already recorded (crash spec §2).
         installCrashHandler(crashLogStore)
         notificationSmallIconResId = R.drawable.ic_stat_taqvo

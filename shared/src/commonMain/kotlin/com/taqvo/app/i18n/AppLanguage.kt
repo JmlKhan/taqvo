@@ -3,6 +3,8 @@ package com.taqvo.app.i18n
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
+import com.taqvo.app.widget.AppLanguageMirror
+import com.taqvo.app.widget.createWidgetKeyValueStore
 
 /**
  * The languages the reader can put the app in, each named in itself. The first is the default:
@@ -43,6 +45,10 @@ internal expect fun applyAppLanguage(tag: String)
  */
 @Composable
 fun ProvideAppLanguage(language: AppLanguage, content: @Composable () -> Unit) {
-    remember(language) { applyAppLanguage(language.tag) }
+    remember(language) {
+        applyAppLanguage(language.tag)
+        // For everything that runs without this composition: notifications, widgets, receivers.
+        AppLanguageMirror.write(createWidgetKeyValueStore(), language.tag)
+    }
     key(language) { content() }
 }

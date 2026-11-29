@@ -19,6 +19,41 @@ let taqvoAppGroupId = "group.taqvo.app"
 let taqvoSnapshotKey = "snapshot"
 let taqvoBackgroundKey = "widget_background"
 
+/// The interface language the reader chose in the app's Settings, which every widget speaks.
+///
+/// An extension's `Bundle.main` and `Locale.current` follow the *phone's* language — the app's
+/// choice is its own, kept in Settings — so the strings are looked up in that language's `.lproj`
+/// by hand. The tag is the one `AppLanguageMirror` (widgetcore) writes each time the app applies
+/// a language; nil only before the app has run once, when the phone's language is all there is.
+enum TaqvoLanguage {
+    static var tag: String? {
+        guard let value = UserDefaults(suiteName: taqvoAppGroupId)?.string(forKey: "app_language"),
+              !value.isEmpty else { return nil }
+        return value
+    }
+
+    /// The app's language, else the phone's: what the gallery samples are written in.
+    static var tagOrDevice: String {
+        tag ?? Locale.current.language.languageCode?.identifier ?? "en"
+    }
+
+    static var isArabic: Bool { tagOrDevice.lowercased().hasPrefix("ar") }
+
+    /// [key] from this bundle's table in the app's language, or nil when that table lacks it.
+    /// Uzbek in Cyrillic has no table of its own: as in the app, it is the Latin one transliterated.
+    static func string(_ key: String) -> String? {
+        guard let tag else { return nil }
+        let lower = tag.lowercased()
+        let cyrillic = lower.hasPrefix("uz") && lower.contains("cyrl")
+        let code = String(lower.split(separator: "-").first ?? "")
+        guard let path = Bundle.main.path(forResource: code, ofType: "lproj"),
+              let bundle = Bundle(path: path) else { return nil }
+        let value = bundle.localizedString(forKey: key, value: key, table: nil)
+        guard value != key else { return nil }
+        return cyrillic ? UzbekCyrillic.shared.fromLatin(text: value) : value
+    }
+}
+
 // MARK: - Copy
 
 /// The prayer widgets' own strings.
@@ -52,10 +87,10 @@ private enum TaqvoWidgetStrings {
     }
 
     private static func localized(_ key: String, en: String, ar: String) -> String {
+        if let value = TaqvoLanguage.string(key) { return value }
         let value = Bundle.main.localizedString(forKey: key, value: key, table: nil)
         guard value == key else { return value }
-        let arabic = Locale.current.language.languageCode?.identifier.hasPrefix("ar") ?? false
-        return arabic ? ar : en
+        return TaqvoLanguage.isArabic ? ar : en
     }
 }
 
@@ -153,9 +188,9 @@ struct TaqvoTimelineProvider: TimelineProvider {
         }
     }
 
-    /// A plausible afternoon, in the gallery's own language, for the preview alone.
+    /// A plausible afternoon, in the app's language, for the preview alone.
     static func sampleEntry(background: WidgetBackground) -> TaqvoEntry {
-        let tag = Locale.current.language.languageCode?.identifier ?? "en"
+        let tag = TaqvoLanguage.tagOrDevice
         // The gallery's own language, through the same tables the live widget uses: Sabah · الفجر
         // in a Turkish gallery, فجر alone in an Urdu one, never the English names.
         func name(_ prayer: Prayer) -> String {

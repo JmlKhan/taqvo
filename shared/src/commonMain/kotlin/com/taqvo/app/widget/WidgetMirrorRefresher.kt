@@ -6,7 +6,6 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.plus
 import kotlinx.datetime.toLocalDateTime
 import com.taqvo.app.i18n.PlatformFormat
-import com.taqvo.app.i18n.createPlatformFormat
 import com.taqvo.app.prayer.PrayerTimesEngine
 import com.taqvo.app.prayer.TimelineBuilder
 import com.taqvo.app.settings.SettingsRepository
@@ -33,7 +32,7 @@ object WidgetMirrorRefresher {
 
     /**
      * [format] is the app's own, when a caller already holds one in the language it wants written.
-     * Null builds one from the stored clock format, the device's default language and
+     * Null builds one from the stored clock format and language in
      * [settings] - what a caller with no screen of its own passes, and what a caller that has
      * just changed the clock format passes so the mirror is not written with the format the
      * composition has yet to rebuild.
@@ -55,7 +54,7 @@ object WidgetMirrorRefresher {
         // Today's highlight rule: the widgets change in the Ramadan release (ruling R8); the next
         // prayer looks across yesterday's, which the mirror carries past midnight (spec §3.3).
         val timeline = TimelineBuilder.buildForWidgets(yesterday, today, tomorrow, now, prefs.showSunrise, zone)
-        val fmt = format ?: createPlatformFormat(settings.clockFormat.first())
+        val fmt = format ?: settings.platformFormat()
         WidgetMirrorWriter.write(store, timeline, location.timeZoneId, fmt, listOf(today, tomorrow), yesterday)
         return true
     }

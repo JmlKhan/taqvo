@@ -5,6 +5,7 @@ import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import com.taqvo.app.design.ThemeMode
 import com.taqvo.app.domain.AdhanVoice
@@ -22,6 +23,8 @@ import com.taqvo.app.domain.PrayerSound
 import com.taqvo.app.domain.WidgetBackground
 import com.taqvo.app.i18n.AppLanguage
 import com.taqvo.app.i18n.ClockFormat
+import com.taqvo.app.i18n.PlatformFormat
+import com.taqvo.app.i18n.createPlatformFormat
 import com.taqvo.app.quran.ReadingMode
 import com.taqvo.app.quran.ReadingPosition
 import com.taqvo.app.quran.ReadingSettings
@@ -352,6 +355,14 @@ class SettingsRepository(private val store: DataStore<Preferences>) {
     suspend fun setThemeMode(mode: ThemeMode) {
         store.edit { it[SettingsKeys.THEME] = mode.name }
     }
+
+    /**
+     * The formatter for text written outside the UI — notifications, the widget mirror — in the
+     * language and clock format the reader chose, read from here rather than from the platform,
+     * which in a background process is still the phone's language.
+     */
+    suspend fun platformFormat(): PlatformFormat =
+        createPlatformFormat(clockFormat.first(), appLanguage.first().tag)
 
     suspend fun setAppLanguage(language: AppLanguage) {
         store.edit { it[SettingsKeys.APP_LANGUAGE] = language.tag }
