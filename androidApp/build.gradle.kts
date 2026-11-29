@@ -15,6 +15,8 @@ dependencies {
     implementation(compose.material3)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.glance.appwidget)
+    // @Preview for the debug-only previews (src/debug): the VS Code previewer renders this module.
+    debugImplementation(libs.compose.ui.tooling.preview)
 }
 
 // ── Store signing ─────────────────────────────────────────────────────────────────

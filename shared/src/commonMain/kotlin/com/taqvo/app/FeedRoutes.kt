@@ -58,33 +58,28 @@ import com.taqvo.app.design.LocalTaqvoColors
 import com.taqvo.app.design.components.drawBell
 import com.taqvo.app.design.components.drawBook
 import com.taqvo.app.design.components.drawBookmark
-import com.taqvo.app.design.components.drawHeart
 import com.taqvo.app.design.components.drawHorizon
 import com.taqvo.app.design.components.drawKaaba
 import com.taqvo.app.design.components.drawMihrab
 import com.taqvo.app.design.components.drawMisbaha
-import com.taqvo.app.design.components.drawPhone
 import com.taqvo.app.design.components.drawPicture
-import com.taqvo.app.design.components.drawSliders
 import com.taqvo.app.feature.feed.FeedTopActions
 import com.taqvo.app.feature.feed.HelpSheet
 import com.taqvo.app.feature.feed.TextStyleSheet
 import com.taqvo.app.feature.feed.ThemesScreen
 import com.taqvo.app.feature.feed.ToolTile
+import com.taqvo.app.feature.feed.ToolsHubActions
+import com.taqvo.app.feature.feed.ToolsHubState
 import com.taqvo.app.feature.feed.ToolsScreen
 import com.taqvo.app.feature.settings.BackChevron
 import com.taqvo.app.feed.FeedTheme
 import com.taqvo.app.feed.FeedThemes
 import com.taqvo.app.resources.Res
-import com.taqvo.app.resources.feed_favorites_title
 import com.taqvo.app.resources.feed_tools_duas
 import com.taqvo.app.resources.qibla_title
 import com.taqvo.app.resources.settings_daily_ayahs
-import com.taqvo.app.resources.settings_notifications
-import com.taqvo.app.resources.settings_widgets
 import com.taqvo.app.resources.tab_prayer
 import com.taqvo.app.resources.tab_quran
-import com.taqvo.app.resources.tab_settings
 import com.taqvo.app.resources.tasbeeh_title
 import kotlin.time.Clock
 
@@ -149,7 +144,6 @@ internal fun FeedRoute(container: AppContainer, navigator: Navigator) {
     val scope = rememberCoroutineScope()
     val sheets = rememberCardSheets()
     var goalOpen by remember { mutableStateOf(false) }
-    var streakOpen by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
         if (vm.state.value.cards.isEmpty()) vm.start(lang) else vm.refresh()
@@ -181,7 +175,6 @@ internal fun FeedRoute(container: AppContainer, navigator: Navigator) {
                 container.analytics.track(FeedEvents.SHARE_OPEN, mapOf("item_id" to card.item.id))
                 sheets.share = card
             },
-            onStyle = { sheets.style = true },
             onNote = { sheets.note = it },
             top = FeedTopActions(
                 onReminders = { navigator.push(Screen.DailyAyahs) },
@@ -190,7 +183,6 @@ internal fun FeedRoute(container: AppContainer, navigator: Navigator) {
                 onHelp = { helpOpen = true },
                 onHelpClose = { scope.launch { container.feedPrefsStore.closeHelpChip() } },
                 onGoal = { goalOpen = true },
-                onStreak = { streakOpen = true },
             ),
             onThemes = { navigator.push(Screen.Themes) },
             onTools = { navigator.push(Screen.Tools) },
@@ -204,7 +196,6 @@ internal fun FeedRoute(container: AppContainer, navigator: Navigator) {
     if (goalOpen) {
         GoalSheet(state, today, onFavorites = { goalOpen = false; navigator.push(Screen.Favorites) }, onDismiss = { goalOpen = false })
     }
-    if (streakOpen) StreakSheet(state, today, onDismiss = { streakOpen = false })
     CardSheetsHost(sheets, styleCard = state.current, deps = sheetDeps(container, scope, look) { vm.onShared(it.item.id) })
 }
 
@@ -316,23 +307,45 @@ internal fun ThemesRoute(container: AppContainer, navigator: Navigator) {
     }
 }
 
-/** Ilovalar: every part of the app other than the feed, each opened over this screen. */
+/**
+ * Ilovalar: every part of the app other than the feed, each opened over this screen. Settings is
+ * the header pill (Notifications sits inside it), Widgets the dark card, the favorites the row at
+ * the foot; the streak's card opens the streak sheet the home screen used to.
+ */
 @Composable
-internal fun ToolsRoute(navigator: Navigator) {
+internal fun ToolsRoute(container: AppContainer, navigator: Navigator) {
+    val state by container.feedViewModel.state.collectAsState()
+    val look = rememberFeedLook(container)
+    var streakOpen by remember { mutableStateOf(false) }
+    val today = remember(state.likesToday, state.streak) { Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date }
     fun open(screen: Screen): () -> Unit = { navigator.push(screen) }
     val tiles = listOf(
-        ToolTile(stringResource(Res.string.settings_widgets), { drawPhone(it) }, open(Screen.Widgets)),
-        ToolTile(stringResource(Res.string.settings_daily_ayahs), { drawBell(it) }, open(Screen.DailyAyahs)),
         ToolTile(stringResource(Res.string.tab_prayer), { drawMihrab(it) }, open(Screen.Prayer)),
         ToolTile(stringResource(Res.string.tab_quran), { drawBook(it) }, open(Screen.Quran)),
         ToolTile(stringResource(Res.string.feed_tools_duas), { drawHorizon(it) }, open(Screen.Adhkar())),
         ToolTile(stringResource(Res.string.qibla_title), { drawKaaba(it) }, open(Screen.Qibla)),
         ToolTile(stringResource(Res.string.tasbeeh_title), { drawMisbaha(it) }, open(Screen.Tasbeeh)),
-        ToolTile(stringResource(Res.string.feed_favorites_title), { drawHeart(it, false) }, open(Screen.Favorites)),
-        ToolTile(stringResource(Res.string.settings_notifications), { drawBell(it) }, open(Screen.NotificationSettings)),
-        ToolTile(stringResource(Res.string.tab_settings), { drawSliders(it) }, open(Screen.Settings)),
+        ToolTile(stringResource(Res.string.settings_daily_ayahs), { drawBell(it) }, open(Screen.DailyAyahs)),
     )
-    ToolsScreen(tiles, onClose = { navigator.pop() })
+    ToolsScreen(
+        state = ToolsHubState(
+            streak = state.streak,
+            streakWeek = state.streakWeek,
+            today = today,
+            likesToday = state.likesToday,
+            preview = state.current,
+            theme = look.theme,
+        ),
+        tiles = tiles,
+        actions = ToolsHubActions(
+            onClose = { navigator.pop() },
+            onSettings = open(Screen.Settings),
+            onStreak = { streakOpen = true },
+            onWidgets = open(Screen.Widgets),
+            onFavorites = open(Screen.Favorites),
+        ),
+    )
+    if (streakOpen) StreakSheet(state, today, onDismiss = { streakOpen = false })
 }
 
 /**

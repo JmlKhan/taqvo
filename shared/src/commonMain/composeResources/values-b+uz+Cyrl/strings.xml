@@ -914,6 +914,7 @@
     <string name="feed_theme_a11y">%1$d-мавзу</string>
     <string name="feed_theme_edit">Таҳрирлаш</string>
     <string name="feed_tools_duas">Дуолар</string>
+    <string name="feed_tools_worship">Ибодат</string>
     <string name="feed_help_about">Tazkir ҳақида</string>
     <string name="feed_help_q1">Tasma оятларни қандай танлайди?</string>
     <string name="feed_help_a1">Бошида танлаган мавзуларингизга қараб. Ёқтирган ҳар бир оят шунга ўхшашларини кўпайтиради, тез ўтказиб юборганингиз эса бироз камайтиради.</string>

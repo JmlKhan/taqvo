@@ -9,12 +9,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
@@ -29,8 +27,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -50,12 +46,11 @@ import com.taqvo.app.design.components.drawClose
 import com.taqvo.app.feed.FeedTheme
 import com.taqvo.app.resources.Res
 import com.taqvo.app.resources.feed_nav_themes
-import com.taqvo.app.resources.feed_nav_tools
 import com.taqvo.app.resources.feed_share_close
 import com.taqvo.app.resources.feed_theme_a11y
 import com.taqvo.app.resources.feed_theme_edit
 
-/** The Mavzular and Ilovalar screens' header: a round close button and the title, centred. */
+/** The Mavzular screen's header: a round close button and the title, centred. */
 @Composable
 private fun ModalHeader(title: String, onClose: () -> Unit) {
     val closeLabel = stringResource(Res.string.feed_share_close)
@@ -126,43 +121,6 @@ private fun ThemeTile(theme: FeedTheme, selected: Boolean, number: Int, onSelect
                     .semantics { role = Role.Button }
                     .padding(horizontal = 14.dp, vertical = 8.dp),
             )
-        }
-    }
-}
-
-/** One tile on Ilovalar: a large line drawing and its name under it. */
-class ToolTile(val label: String, val glyph: DrawScope.(Color) -> Unit, val onClick: () -> Unit)
-
-/** Ilovalar: every part of the app other than the feed, two to a row. */
-@Composable
-fun ToolsScreen(tiles: List<ToolTile>, onClose: () -> Unit) {
-    Column(Modifier.fillMaxSize().background(FeedInk.deep).windowInsetsPadding(WindowInsets.safeDrawing)) {
-        ModalHeader(stringResource(Res.string.feed_nav_tools), onClose)
-        LazyVerticalGrid(
-            columns = GridCells.Fixed(2),
-            contentPadding = PaddingValues(16.dp),
-            horizontalArrangement = Arrangement.spacedBy(14.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
-        ) {
-            // By position: two labels can read alike in some language, and a lazy grid's keys must not.
-            items(tiles.size) { index ->
-                val tile = tiles[index]
-                Column(
-                    Modifier
-                        .aspectRatio(0.95f)
-                        .clip(RoundedCornerShape(18.dp))
-                        .background(FeedInk.tile)
-                        .clickable(onClick = tile.onClick)
-                        .semantics(mergeDescendants = true) { role = Role.Button }
-                        .padding(18.dp),
-                ) {
-                    Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                        Canvas(Modifier.size(64.dp).clearAndSetSemantics {}) { tile.glyph(this, FeedInk.white) }
-                    }
-                    Spacer(Modifier.height(8.dp))
-                    Text(tile.label, color = FeedInk.white, style = TaqvoText.rowLabel)
-                }
-            }
         }
     }
 }

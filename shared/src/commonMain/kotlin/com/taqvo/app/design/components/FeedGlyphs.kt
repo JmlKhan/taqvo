@@ -113,6 +113,18 @@ internal fun DrawScope.drawCards(tint: Color) {
     drawCircle(tint, radius = 0.95f * u, center = Offset(8f * u, 8.6f * u))
 }
 
+/** A house with its door: the Tasma tab in the home screen's bottom bar, filled while it is the one open. */
+internal fun DrawScope.drawHome(tint: Color, filled: Boolean) {
+    val u = size.width / 16f
+    val house = Path().apply {
+        moveTo(2.3f * u, 6.8f * u); lineTo(8f * u, 2.3f * u); lineTo(13.7f * u, 6.8f * u)
+        lineTo(13.7f * u, 13.7f * u); lineTo(10f * u, 13.7f * u); lineTo(10f * u, 9.7f * u)
+        lineTo(6f * u, 9.7f * u); lineTo(6f * u, 13.7f * u); lineTo(2.3f * u, 13.7f * u); close()
+    }
+    if (filled) drawPath(house, tint)
+    drawPath(house, tint, style = glyphStroke())
+}
+
 /** A check, for the goal met. */
 internal fun DrawScope.drawCheck(tint: Color) {
     val u = size.width / 16f

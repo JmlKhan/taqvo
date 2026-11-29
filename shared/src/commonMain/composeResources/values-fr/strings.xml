@@ -1010,6 +1010,7 @@
     <string name="feed_theme_a11y">Thème %1$d</string>
     <string name="feed_theme_edit">Modifier</string>
     <string name="feed_tools_duas">Invocations</string>
+    <string name="feed_tools_worship">Adoration</string>
     <string name="feed_help_about">À propos de Tazkir</string>
     <string name="feed_help_q1">Comment le fil choisit-il les versets ?</string>
     <string name="feed_help_a1">D’après les thèmes choisis au départ. Chaque verset aimé en amène d’autres du même genre ; un verset passé vite en amène un peu moins.</string>

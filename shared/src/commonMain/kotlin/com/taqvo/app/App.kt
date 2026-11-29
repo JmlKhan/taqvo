@@ -420,7 +420,7 @@ private fun AppContent(container: AppContainer, navigator: Navigator) {
 
                         Screen.Themes -> ThemesRoute(container = container, navigator = navigator)
 
-                        Screen.Tools -> ToolsRoute(navigator = navigator)
+                        Screen.Tools -> ToolsRoute(container = container, navigator = navigator)
 
                         Screen.Favorites -> FavoritesRoute(container = container, navigator = navigator)
 

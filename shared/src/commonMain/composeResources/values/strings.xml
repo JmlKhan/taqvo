@@ -1048,6 +1048,7 @@
     <string name="feed_theme_a11y">Theme %1$d</string>
     <string name="feed_theme_edit">Edit</string>
     <string name="feed_tools_duas">Duas</string>
+    <string name="feed_tools_worship">Worship</string>
     <string name="feed_help_about">About Tazkir</string>
     <string name="feed_help_q1">How does the feed choose ayahs?</string>
     <string name="feed_help_a1">From the topics you chose at the start. Every ayah you like brings more of its kind; one you swipe past quickly brings a little less.</string>

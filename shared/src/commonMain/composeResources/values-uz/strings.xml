@@ -914,6 +914,7 @@
     <string name="feed_theme_a11y">%1$d-mavzu</string>
     <string name="feed_theme_edit">Tahrirlash</string>
     <string name="feed_tools_duas">Duolar</string>
+    <string name="feed_tools_worship">Ibodat</string>
     <string name="feed_help_about">Tazkir haqida</string>
     <string name="feed_help_q1">Tasma oyatlarni qanday tanlaydi?</string>
     <string name="feed_help_a1">Boshida tanlagan mavzularingizga qarab. Yoqtirgan har bir oyat shunga o‘xshashlarini ko‘paytiradi, tez o‘tkazib yuborganingiz esa biroz kamaytiradi.</string>

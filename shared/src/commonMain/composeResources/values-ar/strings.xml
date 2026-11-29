@@ -1011,6 +1011,7 @@
     <string name="feed_theme_a11y">السمة %1$d</string>
     <string name="feed_theme_edit">تعديل</string>
     <string name="feed_tools_duas">الأدعية</string>
+    <string name="feed_tools_worship">العبادة</string>
     <string name="feed_help_about">عن تقوى</string>
     <string name="feed_help_q1">كيف يختار الموجز الآيات؟</string>
     <string name="feed_help_a1">من الموضوعات التي اخترتها في البداية. كل آية تعجبك تجلب المزيد من نوعها، والتي تتجاوزها بسرعة تقلل منها قليلًا.</string>

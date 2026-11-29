@@ -988,6 +988,7 @@
     <string name="feed_theme_a11y">থিম %1$d</string>
     <string name="feed_theme_edit">সম্পাদনা</string>
     <string name="feed_tools_duas">দোয়া</string>
+    <string name="feed_tools_worship">ইবাদত</string>
     <string name="feed_help_about">Tazkir সম্পর্কে</string>
     <string name="feed_help_q1">ফিড কীভাবে আয়াত বাছাই করে?</string>
     <string name="feed_help_a1">শুরুতে বেছে নেওয়া বিষয় থেকে। প্রতিটি পছন্দের আয়াত একই ধরনের আরও আনে; দ্রুত সরিয়ে দেওয়া আয়াত একটু কম আনে।</string>

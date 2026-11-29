@@ -7,11 +7,18 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -29,14 +36,17 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -50,8 +60,8 @@ import com.taqvo.app.design.TaqvoText
 import com.taqvo.app.design.components.drawBell
 import com.taqvo.app.design.components.drawCards
 import com.taqvo.app.design.components.drawCheck
-import com.taqvo.app.design.components.drawFlame
 import com.taqvo.app.design.components.drawGrid
+import com.taqvo.app.design.components.drawHome
 import com.taqvo.app.design.components.drawHeart
 import com.taqvo.app.design.components.drawPicture
 import com.taqvo.app.design.components.drawQuestion
@@ -63,7 +73,6 @@ import com.taqvo.app.resources.feed_a11y_goal
 import com.taqvo.app.resources.feed_a11y_like
 import com.taqvo.app.resources.feed_a11y_reminders
 import com.taqvo.app.resources.feed_a11y_share
-import com.taqvo.app.resources.feed_a11y_streak
 import com.taqvo.app.resources.feed_a11y_style
 import com.taqvo.app.resources.feed_a11y_unlike
 import com.taqvo.app.resources.feed_chip_close
@@ -89,14 +98,13 @@ object FeedChromeSizes {
 private val chromeShadow = Shadow(color = FeedInk.shadow, blurRadius = 6f)
 
 /**
- * The home screen's top (the app structure the owner drew): on the left the reminders bell and
- * the two help chips — how to add a widget, and help — each closed for good by the link under it;
- * on the right today's goal and the streak.
+ * The home screen's top (v3 design): on the left the reminders bell and the two help chips — how
+ * to add a widget, and help — each closed for good by the link under it; on the right today's
+ * goal. The streak lives on Ilovalar.
  */
 @Composable
 fun FeedTopBar(
     likesToday: Int,
-    streak: Int,
     showGuideChip: Boolean,
     showHelpChip: Boolean,
     celebrating: Boolean,
@@ -121,10 +129,7 @@ fun FeedTopBar(
             }
         }
         Spacer(Modifier.weight(1f))
-        Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            StreakBadge(ink, streak, actions.onStreak)
-            GoalPill(ink, likesToday, celebrating, actions.onGoal)
-        }
+        GoalPill(ink, likesToday, celebrating, actions.onGoal)
     }
 }
 
@@ -135,17 +140,19 @@ class FeedTopActions(
     val onHelp: () -> Unit,
     val onHelpClose: () -> Unit,
     val onGoal: () -> Unit,
-    val onStreak: () -> Unit,
 )
 
-/** A square of the deep green glass with one glyph: the bell. */
+/** The frost every button over the photo sits on: a pale wash and a pale rim, in [shape]. */
+private fun Modifier.frost(shape: Shape = CircleShape): Modifier =
+    clip(shape).background(FeedInk.frost).border(1.dp, FeedInk.frostRim, shape)
+
+/** A round frosted button with one glyph: the bell. */
 @Composable
 private fun GlassButton(label: String, onClick: () -> Unit, glyph: DrawScope.() -> Unit) {
     Box(
         Modifier
-            .size(FeedChromeSizes.TARGET + 4.dp)
-            .clip(RoundedCornerShape(14.dp))
-            .background(FeedInk.glass)
+            .size(FeedChromeSizes.TARGET)
+            .frost()
             .clickable(onClick = onClick)
             .semantics { contentDescription = label; role = Role.Button },
         contentAlignment = Alignment.Center,
@@ -157,11 +164,10 @@ private fun Chip(label: String, onClick: () -> Unit, glyph: DrawScope.() -> Unit
     Row(
         Modifier
             .heightIn(min = FeedChromeSizes.TARGET)
-            .clip(RoundedCornerShape(14.dp))
-            .background(FeedInk.glass)
+            .frost()
             .clickable(onClick = onClick)
             .semantics(mergeDescendants = true) { role = Role.Button }
-            .padding(horizontal = 14.dp, vertical = 10.dp),
+            .padding(horizontal = 16.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Canvas(Modifier.size(20.dp).clearAndSetSemantics {}) { glyph() }
@@ -197,101 +203,89 @@ private fun GoalPill(ink: Color, likesToday: Int, celebrating: Boolean, onClick:
     Row(
         Modifier
             .heightIn(min = FeedChromeSizes.TARGET)
-            .clip(RoundedCornerShape(14.dp))
-            .background(if (celebrating) FeedInk.amber.copy(alpha = 0.35f + 0.35f * glow) else FeedInk.glass)
+            .frost()
+            .then(if (celebrating) Modifier.background(FeedInk.amber.copy(alpha = 0.35f + 0.35f * glow)) else Modifier)
             .clickable(onClick = onClick)
             .semantics(mergeDescendants = true) { contentDescription = label; role = Role.Button }
-            .padding(horizontal = 12.dp),
+            .padding(horizontal = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Canvas(Modifier.size(16.dp).clearAndSetSemantics {}) { if (done) drawCheck(ink) else drawHeart(ink, filled = likesToday > 0) }
-        Spacer(Modifier.width(6.dp))
+        Spacer(Modifier.width(10.dp))
+        val words = TaqvoText.caption.copy(fontSize = 15.sp, fontWeight = FontWeight.Medium)
         if (done) {
-            Text(stringResource(Res.string.feed_goal_done), color = ink, style = TaqvoText.caption.copy(fontWeight = FontWeight.SemiBold), modifier = Modifier.clearAndSetSemantics {})
+            Text(stringResource(Res.string.feed_goal_done), color = ink, style = words, modifier = Modifier.clearAndSetSemantics {})
         } else {
-            Text("$likesToday/${DailyGoal.TARGET}", color = ink, style = TaqvoText.caption.copy(fontWeight = FontWeight.SemiBold), modifier = Modifier.clearAndSetSemantics {})
-            Spacer(Modifier.width(8.dp))
-            Box(Modifier.width(32.dp).height(4.dp).clip(RoundedCornerShape(2.dp)).background(ink.copy(alpha = 0.3f))) {
-                Box(Modifier.width(32.dp * DailyGoal.progress(likesToday)).height(4.dp).clip(RoundedCornerShape(2.dp)).background(ink))
+            Text("$likesToday/${DailyGoal.TARGET}", color = ink, style = words, modifier = Modifier.clearAndSetSemantics {})
+            Spacer(Modifier.width(10.dp))
+            Box(Modifier.width(56.dp).height(4.dp).clip(CircleShape).background(ink.copy(alpha = 0.3f))) {
+                Box(Modifier.width(56.dp * DailyGoal.progress(likesToday)).height(4.dp).clip(CircleShape).background(ink))
             }
         }
     }
 }
 
-@Composable
-private fun StreakBadge(ink: Color, streak: Int, onClick: () -> Unit) {
-    val label = stringResource(Res.string.feed_a11y_streak, streak)
-    Row(
-        Modifier
-            .heightIn(min = FeedChromeSizes.TARGET)
-            .widthIn(min = FeedChromeSizes.TARGET)
-            .clip(RoundedCornerShape(14.dp))
-            .background(FeedInk.glass)
-            .clickable(onClick = onClick)
-            .semantics(mergeDescendants = true) { contentDescription = label; role = Role.Button }
-            .padding(horizontal = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.Center,
-    ) {
-        Canvas(Modifier.size(ICON_SMALL).clearAndSetSemantics {}) { drawFlame(if (streak > 0) FeedInk.amber else ink) }
-        Spacer(Modifier.width(4.dp))
-        Text("$streak", color = ink, style = TaqvoText.rowLabel, modifier = Modifier.clearAndSetSemantics {})
-    }
-}
-
-private val ICON_SMALL = 20.dp
-
-/** Share · like · text style, centred over the navigation (feed spec §2). */
+/**
+ * Share · like, and the text style where [onStyle] is given, centred over the navigation (feed
+ * spec §2). The home screen leaves the text style to Mavzular's "Tahrirlash" (v3 design).
+ */
 @Composable
 fun FeedActionRow(
     ink: Color,
     liked: Boolean,
     onShare: () -> Unit,
     onLike: () -> Unit,
-    onStyle: () -> Unit,
+    onStyle: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
-    Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(28.dp, Alignment.CenterHorizontally)) {
-        IconTarget(stringResource(Res.string.feed_a11y_share), onShare, size = 56.dp, iconSize = 28.dp) { drawShare(ink) }
+    val gap = if (onStyle == null) 36.dp else 28.dp
+    Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(gap, Alignment.CenterHorizontally)) {
+        IconTarget(stringResource(Res.string.feed_a11y_share), onShare, size = 56.dp, iconSize = 30.dp) { drawShare(ink) }
         IconTarget(
             stringResource(if (liked) Res.string.feed_a11y_unlike else Res.string.feed_a11y_like),
             onLike,
             size = 56.dp,
             iconSize = 32.dp,
         ) { drawHeart(if (liked) FeedInk.heart else ink, filled = liked) }
-        IconTarget(stringResource(Res.string.feed_a11y_style), onStyle, size = 56.dp, iconSize = 28.dp) { drawTextStyle(ink) }
+        if (onStyle != null) {
+            IconTarget(stringResource(Res.string.feed_a11y_style), onStyle, size = 56.dp, iconSize = 28.dp) { drawTextStyle(ink) }
+        }
     }
 }
 
 /**
- * The home screen's navigation (the owner's structure): three floating pills — the feed itself,
- * the themes (Mavzular), and every other part of the app (Ilovalar). There is no tab bar.
+ * The home screen's navigation (v3 design): a bar across the foot of the photo with three
+ * destinations drawn as glyphs alone — the feed itself, the themes (Mavzular), and every other
+ * part of the app (Ilovalar). Each keeps its name for the screen reader. The bar runs under the
+ * system's navigation inset and pads itself clear of it.
  */
 @Composable
 fun FeedNavBar(onFeed: () -> Unit, onThemes: () -> Unit, onTools: () -> Unit, modifier: Modifier = Modifier) {
-    Row(modifier.fillMaxWidth().padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally)) {
-        NavPill(stringResource(Res.string.tab_feed), onFeed) { drawCards(ChromeInk) }
-        NavPill(stringResource(Res.string.feed_nav_themes), onThemes) { drawPicture(ChromeInk) }
-        NavPill(stringResource(Res.string.feed_nav_tools), onTools) { drawGrid(ChromeInk) }
+    Row(
+        modifier
+            .fillMaxWidth()
+            .background(FeedInk.navBar)
+            .drawBehind { drawLine(FeedInk.navRule, Offset(0f, 0f), Offset(size.width, 0f), strokeWidth = 1.dp.toPx()) }
+            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom))
+            .padding(horizontal = 24.dp),
+    ) {
+        NavTarget(stringResource(Res.string.tab_feed), current = true, onFeed) { drawHome(it, filled = true) }
+        NavTarget(stringResource(Res.string.feed_nav_themes), current = false, onThemes) { drawPicture(it) }
+        NavTarget(stringResource(Res.string.feed_nav_tools), current = false, onTools) { drawGrid(it) }
     }
 }
 
 @Composable
-private fun NavPill(label: String, onClick: () -> Unit, glyph: DrawScope.() -> Unit) {
-    Row(
+private fun RowScope.NavTarget(label: String, current: Boolean, onClick: () -> Unit, glyph: DrawScope.(Color) -> Unit) {
+    val tint = if (current) FeedInk.white else FeedInk.navIdle
+    Box(
         Modifier
-            .heightIn(min = 52.dp)
-            .clip(RoundedCornerShape(26.dp))
-            .background(FeedInk.glass)
+            .weight(1f)
+            .height(50.dp)
             .clickable(onClick = onClick)
-            .semantics(mergeDescendants = true) { role = Role.Button }
-            .padding(horizontal = 18.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Canvas(Modifier.size(18.dp).clearAndSetSemantics {}) { glyph() }
-        Spacer(Modifier.width(8.dp))
-        Text(label, color = ChromeInk, style = TaqvoText.rowLabel.copy(fontSize = 16.sp), maxLines = 1)
-    }
+            .semantics { contentDescription = label; role = Role.Tab; selected = current },
+        contentAlignment = Alignment.Center,
+    ) { Canvas(Modifier.size(27.dp)) { glyph(tint) } }
 }
 
 @Composable

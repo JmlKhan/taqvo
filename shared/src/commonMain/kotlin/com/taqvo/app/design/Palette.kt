@@ -130,6 +130,32 @@ object FeedInk {
 
     /** The heart's fill once liked. */
     val heart = Color(0xFFE5484D)
+
+    /** The home screen's buttons and pills over the photo (v3 design): a pale frost with a pale rim. */
+    val frost = Color(0x29ECEBE7)
+    val frostRim = Color(0x38ECEBE7)
+
+    /** The home screen's bottom bar: a dark wash across the foot of the photo, with a faint top rule. */
+    val navBar = Color(0x8C121810)
+    val navRule = Color(0x24ECEBE7)
+
+    /** A bottom-bar destination that is not the current one. */
+    val navIdle = Color(0xC7FFFFFF)
+}
+
+/** Ilovalar (v3 design): a light stone ground, olive ink, and the streak's gold flame. Not themed. */
+object HubInk {
+    val ground = Color(0xFFECEBE7)
+    val surface = Color(0xFFE1DFD9)
+    val card = Color(0xFFF6F5F1)
+    val cardRim = Color(0xFFDCD9D1)
+    val ink = Color(0xFF38450F)
+    val muted = Color(0xFF5F6350)
+    val dayLabel = Color(0xFF6B6E5C)
+    val dayOpen = Color(0xFFD3D0C7)
+    val onInk = Color(0xFFF4F3EF)
+    val onInkMuted = Color(0xFFD9DCC6)
+    val flame = Color(0xFFE9C46A)
 }
 
 /** The Lock Screen slate of the widget previews, deepened. */

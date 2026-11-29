@@ -49,7 +49,6 @@ class FeedActions(
     val onLike: (FeedCard) -> Unit,
     val onDoubleTap: (FeedCard) -> Unit,
     val onShare: (FeedCard) -> Unit,
-    val onStyle: () -> Unit,
     val onNote: (FeedCard) -> Unit,
     val top: FeedTopActions,
     val onThemes: () -> Unit,
@@ -59,10 +58,9 @@ class FeedActions(
 )
 
 /**
- * The home screen (the owner's structure): the feed, full screen over the chosen theme's photo,
- * one card a swipe. The bell and the help chips are top left, the goal and streak top right; the
- * card's actions and the three navigation pills float at the foot. There is no tab bar: the rest
- * of the app is reached from Ilovalar, and the themes from Mavzular.
+ * The home screen (v3 design): the feed, full screen over the chosen theme's photo, one card a
+ * swipe. The bell and the help chips are top left, the goal top right; the card's share and like
+ * float over the bar at the foot, whose three glyphs are the feed, Mavzular and Ilovalar.
  */
 @Composable
 fun FeedScreen(
@@ -120,13 +118,7 @@ fun FeedScreen(
                 }
             }
         }
-        Column(
-            Modifier
-                .align(Alignment.BottomCenter)
-                .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom))
-                .padding(bottom = 12.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
+        Column(Modifier.align(Alignment.BottomCenter), horizontalAlignment = Alignment.CenterHorizontally) {
             val current = pager?.let { state.cards.getOrNull(it.currentPage) }
             if (current != null) {
                 if (state.showSwipeHint) {
@@ -137,6 +129,7 @@ fun FeedScreen(
                     Spacer(Modifier.height(10.dp))
                 }
                 FeedActionRow(
+                    modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)),
                     ink = ink,
                     liked = current.item.id in state.favorites,
                     onShare = { actions.onShare(current) },
@@ -144,9 +137,9 @@ fun FeedScreen(
                         haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                         actions.onLike(current)
                     },
-                    onStyle = actions.onStyle,
+                    onStyle = null,
                 )
-                Spacer(Modifier.height(28.dp))
+                Spacer(Modifier.height(24.dp))
             }
             FeedNavBar(
                 // Already home: Tasma takes the reader back to the first card of the day.
@@ -157,7 +150,6 @@ fun FeedScreen(
         }
         FeedTopBar(
             likesToday = state.likesToday,
-            streak = state.streak,
             showGuideChip = showGuideChip,
             showHelpChip = showHelpChip,
             celebrating = state.celebrate,

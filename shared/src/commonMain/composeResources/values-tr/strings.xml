@@ -1010,6 +1010,7 @@
     <string name="feed_theme_a11y">Tema %1$d</string>
     <string name="feed_theme_edit">Düzenle</string>
     <string name="feed_tools_duas">Dualar</string>
+    <string name="feed_tools_worship">İbadet</string>
     <string name="feed_help_about">Tazkir hakkında</string>
     <string name="feed_help_q1">Akış ayetleri nasıl seçer?</string>
     <string name="feed_help_a1">Başta seçtiğiniz konulara göre. Beğendiğiniz her ayet benzerlerini artırır; hızla geçtiğiniz biraz azaltır.</string>
