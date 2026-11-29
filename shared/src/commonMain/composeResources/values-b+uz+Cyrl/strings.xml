@@ -112,7 +112,7 @@
     <string name="settings_not_set">Белгиланмаган</string>
     <string name="settings_notifications_off">Ўчиқ</string>
     <string name="settings_notifications_on_count">%1$s та ёқилган</string>
-    <string name="settings_version_value">1.5.0</string>
+    <string name="settings_version_value">1.6.0</string>
     <string name="about_tagline">Бепул, ҳамма учун, абадий.</string>
     <string name="about_privacy_label">МАХФИЙЛИК</string>
     <string name="about_stays_title">Телефонингизда қолади</string>

@@ -112,7 +112,7 @@
     <string name="settings_not_set">Belgilanmagan</string>
     <string name="settings_notifications_off">O‘chiq</string>
     <string name="settings_notifications_on_count">%1$s ta yoqilgan</string>
-    <string name="settings_version_value">1.5.0</string>
+    <string name="settings_version_value">1.6.0</string>
     <string name="about_tagline">Bepul, hamma uchun, abadiy.</string>
     <string name="about_privacy_label">MAXFIYLIK</string>
     <string name="about_stays_title">Telefoningizda qoladi</string>
