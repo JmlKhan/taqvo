@@ -615,8 +615,8 @@
     <!-- Qibla, best effort: the compass has been unusable for twenty seconds. The bearing and the
          distance need no sensor, so they stay; the needle does not. -->
     <string name="qibla_best_effort_title">Compass unavailable</string>
-    <string name="qibla_best_effort_calibration">This phone’s compass could not be calibrated. The bearing and distance shown are correct — use them with a separate compass.</string>
-    <string name="qibla_best_effort_interference">The magnetic interference here is too strong for this phone’s compass. The bearing and distance shown are correct — use them with a separate compass.</string>
+    <string name="qibla_best_effort_calibration">This phone’s compass could not be calibrated. The bearing and distance shown are correct. Use them with a separate compass.</string>
+    <string name="qibla_best_effort_interference">The magnetic interference here is too strong for this phone’s compass. The bearing and distance shown are correct. Use them with a separate compass.</string>
     <string name="qibla_distance">Makkah · %1$s km away</string>
     <string name="qibla_bearing">%1$s°</string>
     <string name="qibla_cardinal_north">N</string>
@@ -884,7 +884,7 @@
     <string name="onb_skip">Skip</string>
     <string name="onb_continue">Continue</string>
     <string name="onb_language_title">Choose your language</string>
-    <string name="onb_splash_tagline">Every day with the words of Allah</string>
+    <string name="onb_splash_tagline">One ayah every day,\nOne lesson in every ayah.</string>
     <string name="onb_splash_cta">Get started</string>
     <string name="onb_intro_title">Let’s shape a spiritual routine for you</string>
     <string name="onb_intro_body">Answer a few questions so we can choose what speaks to your heart. Your answers stay on this phone.</string>
@@ -964,7 +964,7 @@
     <string name="onb_guide_lock_3">Tap **Customize**, then choose the Lock Screen.</string>
     <string name="onb_guide_lock_4">Tap the box under the clock.</string>
     <string name="onb_guide_lock_5">Find **Tazkir** in the list and tap it.</string>
-    <string name="onb_guide_lock_6">Choose the widget you want — done!</string>
+    <string name="onb_guide_lock_6">Choose the widget you want. Done!</string>
     <string name="onb_guide_done">Got it!</string>
     <string name="settings_daily_ayahs">Daily ayahs</string>
     <string name="settings_daily_ayahs_value">%1$s a day</string>

@@ -580,8 +580,8 @@
     <!-- Kıble, elden gelenin en iyisi: pusula yirmi saniyedir kullanılamıyor. Açı ile mesafe
          sensör istemediği için kalır; iğne kalmaz. -->
     <string name="qibla_best_effort_title">Pusula kullanılamıyor</string>
-    <string name="qibla_best_effort_calibration">Bu telefonun pusulası kalibre edilemedi. Gösterilen açı ve mesafe doğru — bunları ayrı bir pusulayla kullanın.</string>
-    <string name="qibla_best_effort_interference">Buradaki manyetik girişim bu telefonun pusulası için fazla güçlü. Gösterilen açı ve mesafe doğru — bunları ayrı bir pusulayla kullanın.</string>
+    <string name="qibla_best_effort_calibration">Bu telefonun pusulası kalibre edilemedi. Gösterilen açı ve mesafe doğru. Bunları ayrı bir pusulayla kullanın.</string>
+    <string name="qibla_best_effort_interference">Buradaki manyetik girişim bu telefonun pusulası için fazla güçlü. Gösterilen açı ve mesafe doğru. Bunları ayrı bir pusulayla kullanın.</string>
     <string name="qibla_distance">Mekke · %1$s km uzakta</string>
     <string name="qibla_bearing">%1$s°</string>
     <string name="qibla_cardinal_north">K</string>
@@ -846,7 +846,7 @@
     <string name="onb_skip">Atla</string>
     <string name="onb_continue">Devam</string>
     <string name="onb_language_title">Dilinizi seçin</string>
-    <string name="onb_splash_tagline">Her gün Allah’ın kelamıyla</string>
+    <string name="onb_splash_tagline">Her gün bir ayet,\nHer ayette bir ibret.</string>
     <string name="onb_splash_cta">Başla</string>
     <string name="onb_intro_title">Sana uygun bir manevi düzen kuralım</string>
     <string name="onb_intro_body">Kalbine hitap edeni seçebilmemiz için birkaç soruyu yanıtla. Yanıtların yalnızca bu telefonda kalır.</string>
@@ -867,7 +867,7 @@
     <string name="onb_content_mix">Hepsinden karışık</string>
     <string name="onb_journey_title">İman yolculuğun hakkında</string>
     <string name="onb_journey_body">Yanıtların uygulamayı sana göre düzenlememize yardım eder.</string>
-    <string name="onb_streak_title">Her gün biraz — Allah’a daha yakın</string>
+    <string name="onb_streak_title">Her gün biraz, Allah’a daha yakın</string>
     <string name="onb_streak_caption">Her seri 1. günle başlar</string>
     <string name="onb_weekday_mon">Pt</string>
     <string name="onb_weekday_tue">Sa</string>
@@ -926,7 +926,7 @@
     <string name="onb_guide_lock_3">**Özelleştir**’e dokun, sonra kilit ekranını seç.</string>
     <string name="onb_guide_lock_4">Saatin altındaki kutuya dokun.</string>
     <string name="onb_guide_lock_5">Listede **Tazkir**’yu bul ve dokun.</string>
-    <string name="onb_guide_lock_6">İstediğin araç takımını seç — hazır!</string>
+    <string name="onb_guide_lock_6">İstediğin araç takımını seç. Hazır!</string>
     <string name="onb_guide_done">Anladım!</string>
     <string name="settings_daily_ayahs">Günlük ayetler</string>
     <string name="settings_daily_ayahs_value">Günde %1$s</string>

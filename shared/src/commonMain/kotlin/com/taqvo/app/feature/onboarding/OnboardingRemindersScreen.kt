@@ -180,7 +180,7 @@ internal fun NotificationPreview(preview: AyahPreviewText?, modifier: Modifier =
             Text(preview?.text.orEmpty(), color = colors.textPrimary, fontSize = 14.sp, lineHeight = 19.sp, maxLines = 4, overflow = TextOverflow.Ellipsis)
             if (preview != null) {
                 Spacer(Modifier.height(4.dp))
-                Text("— ${preview.reference}", color = colors.textSecondary, fontSize = 13.sp)
+                Text(preview.reference, color = colors.textSecondary, fontSize = 13.sp)
             }
         }
     }

@@ -70,14 +70,14 @@ object StreakReminderPlanner {
      * composition to read a string resource in.
      */
     fun copy(uiLanguageTag: String): Pair<String, String> = when (UiLanguage.of(uiLanguageTag)) {
-        UiLanguage.ARABIC -> "حافظ على سلسلتك" to "حافظ على سلسلتك — آية اليوم بانتظارك"
+        UiLanguage.ARABIC -> "حافظ على سلسلتك" to "حافظ على سلسلتك، آية اليوم بانتظارك"
         UiLanguage.FRENCH -> "Gardez votre série" to "Ne perdez pas votre série : le verset du jour vous attend"
-        UiLanguage.TURKISH -> "Serinizi koruyun" to "Serinizi sürdürün — bugünün ayeti sizi bekliyor"
-        UiLanguage.INDONESIAN -> "Jaga hari beruntun Anda" to "Jaga hari beruntun Anda — ayat hari ini menanti Anda"
-        UiLanguage.URDU -> "اپنا تسلسل برقرار رکھیں" to "اپنا تسلسل جاری رکھیں — آج کی آیت آپ کی منتظر ہے"
-        UiLanguage.BENGALI -> "ধারাবাহিকতা ধরে রাখুন" to "ধারাবাহিকতা বজায় রাখুন — আজকের আয়াত আপনার অপেক্ষায়"
-        UiLanguage.UZBEK -> "Seriyangizni saqlang" to "Seriyangizni saqlab qoling — bugungi oyatingiz sizni kutmoqda"
-        UiLanguage.UZBEK_CYRILLIC -> "Серияларингизни сақланг" to "Серияларингизни сақлаб қолинг — бугунги оятингиз сизни кутмоқда"
-        else -> "Keep your streak" to "Keep your streak going — today’s ayah is waiting for you"
+        UiLanguage.TURKISH -> "Serinizi koruyun" to "Serinizi sürdürün, bugünün ayeti sizi bekliyor"
+        UiLanguage.INDONESIAN -> "Jaga hari beruntun Anda" to "Jaga hari beruntun Anda, ayat hari ini menanti Anda"
+        UiLanguage.URDU -> "اپنا تسلسل برقرار رکھیں" to "اپنا تسلسل جاری رکھیں، آج کی آیت آپ کی منتظر ہے"
+        UiLanguage.BENGALI -> "ধারাবাহিকতা ধরে রাখুন" to "ধারাবাহিকতা বজায় রাখুন, আজকের আয়াত আপনার অপেক্ষায়"
+        UiLanguage.UZBEK -> "Seriyangizni saqlang" to "Seriyangizni saqlab qoling, bugungi oyatingiz sizni kutmoqda"
+        UiLanguage.UZBEK_CYRILLIC -> "Серияларингизни сақланг" to "Серияларингизни сақлаб қолинг, бугунги оятингиз сизни кутмоқда"
+        else -> "Keep your streak" to "Keep your streak going: today’s ayah is waiting for you"
     }
 }

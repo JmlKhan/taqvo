@@ -7,7 +7,8 @@ placeholders (%1$s, %2$d, ...); <plurals> carry the CLDR categories the language
 `ui_language` names the folder's language; apostrophes are written the way each resource system
 renders them; the ** marks around words shown in bold come in pairs, in every string English marks;
 the widget names the Widgets screen's steps tell the reader to look for are the names the system's
-widget lists show; the iPhone's buttons those steps name in bold are the words iOS itself shows; and
+widget lists show; the iPhone's buttons those steps name in bold are the words iOS itself shows; no
+value carries an em dash or a double hyphen (house rule); and
 no value is left identical to English unless it is on the short list of
 things that are the same in every language (brand names, symbols).
 
@@ -76,6 +77,16 @@ def bold_problem(kind, value, english=None):
     return None
 
 
+def dash_problem(value):
+    """House rule: no long dash anywhere in the app's text, in any language. Write a comma, a full
+    stop or a colon instead, or the " · " the notifications already use between two parts."""
+    if "—" in value:
+        return "an em dash (—); the app does not use one: write a comma, a full stop or a colon"
+    if "--" in value:
+        return "a double hyphen (--); the app does not use one: write a comma, a full stop or a colon"
+    return None
+
+
 def load(path):
     tree = ET.parse(path)
     strings, plurals = {}, {}
@@ -92,7 +103,7 @@ def check(kind, base_dir, folder_langs, only):
     notes = []
     en_s, en_p = load(os.path.join(base_dir, "values/strings.xml"))
     for k, v in en_s.items():
-        bad = apostrophe_problem(kind, v) or bold_problem(kind, v)
+        bad = apostrophe_problem(kind, v) or bold_problem(kind, v) or dash_problem(v)
         if bad:
             print(f"{os.path.relpath(base_dir, ROOT)}/values/strings.xml: {k}: {bad}")
             problems += 1
@@ -130,7 +141,7 @@ def check(kind, base_dir, folder_langs, only):
             # word in several of the app's languages, and the person reading the report decides.
             if v.strip() == en_s[k].strip() and k not in SAME_OK and re.search(r"[A-Za-z]{3,}", v):
                 notes.append(f"{rel}: {k}: same as English ({v[:40]!r})")
-            bad = apostrophe_problem(kind, v) or bold_problem(kind, v, en_s[k])
+            bad = apostrophe_problem(kind, v) or bold_problem(kind, v, en_s[k]) or dash_problem(v)
             if bad:
                 print(f"{rel}: {k}: {bad}")
                 problems += 1
@@ -150,6 +161,10 @@ def check(kind, base_dir, folder_langs, only):
             for q, text in p[name].items():
                 if sorted(PLACEHOLDER.findall(text)) != sorted(PLACEHOLDER.findall(en_p[name].get("other", ""))):
                     print(f"{rel}: plurals {name}[{q}]: placeholders differ")
+                    problems += 1
+                bad = dash_problem(text)
+                if bad:
+                    print(f"{rel}: plurals {name}[{q}]: {bad}")
                     problems += 1
         print(f"{rel}: {len(s)} strings, {len(p)} plurals checked" + (f", {len(notes)} same-as-English notes" if notes else ""))
         for note in notes:

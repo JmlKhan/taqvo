@@ -558,8 +558,8 @@
     <string name="qibla_interference_title">مقناطیسی مداخلت</string>
     <string name="qibla_interference_help">دھات، مقناطیس، کور اور کیبل سے دور ہٹ جائیں۔ جب تک قریب کوئی زیادہ طاقتور مقناطیسی اثر موجود ہے، قطب نما زمین کا مقناطیسی میدان نہیں پڑھ سکتا۔</string>
     <string name="qibla_best_effort_title">قطب نما دستیاب نہیں</string>
-    <string name="qibla_best_effort_calibration">اس فون کے قطب نما کو درست نہیں کیا جا سکا۔ دکھایا گیا رخ اور فاصلہ درست ہیں — انہیں کسی الگ قطب نما کے ساتھ استعمال کریں۔</string>
-    <string name="qibla_best_effort_interference">یہاں مقناطیسی مداخلت اس فون کے قطب نما کی سکت سے زیادہ ہے۔ دکھایا گیا رخ اور فاصلہ درست ہیں — انہیں کسی الگ قطب نما کے ساتھ استعمال کریں۔</string>
+    <string name="qibla_best_effort_calibration">اس فون کے قطب نما کو درست نہیں کیا جا سکا۔ دکھایا گیا رخ اور فاصلہ درست ہیں۔ انہیں کسی الگ قطب نما کے ساتھ استعمال کریں۔</string>
+    <string name="qibla_best_effort_interference">یہاں مقناطیسی مداخلت اس فون کے قطب نما کی سکت سے زیادہ ہے۔ دکھایا گیا رخ اور فاصلہ درست ہیں۔ انہیں کسی الگ قطب نما کے ساتھ استعمال کریں۔</string>
     <string name="qibla_distance">مکہ مکرمہ · %1$s کلومیٹر دور</string>
     <string name="qibla_bearing">%1$s°</string>
     <string name="qibla_cardinal_north">ش</string>
@@ -819,7 +819,7 @@
     <string name="onb_skip">چھوڑیں</string>
     <string name="onb_continue">جاری رکھیں</string>
     <string name="onb_language_title">اپنی زبان منتخب کریں</string>
-    <string name="onb_splash_tagline">ہر دن اللہ کے کلام کے ساتھ</string>
+    <string name="onb_splash_tagline">ہر دن ایک آیت،\nہر آیت میں ایک عبرت۔</string>
     <string name="onb_splash_cta">شروع کریں</string>
     <string name="onb_intro_title">آئیے آپ کے لیے ایک روحانی معمول بنائیں</string>
     <string name="onb_intro_body">چند سوالوں کے جواب دیں تاکہ ہم وہ چن سکیں جو آپ کے دل کو چھو لے۔ آپ کے جواب صرف اسی فون پر رہتے ہیں۔</string>
@@ -840,7 +840,7 @@
     <string name="onb_content_mix">سب کا مجموعہ</string>
     <string name="onb_journey_title">آپ کے ایمانی سفر کے بارے میں</string>
     <string name="onb_journey_body">آپ کے جواب ایپ کو آپ کے مطابق بنانے میں مدد دیتے ہیں۔</string>
-    <string name="onb_streak_title">روز تھوڑا تھوڑا — اللہ سے قریب تر</string>
+    <string name="onb_streak_title">روز تھوڑا تھوڑا، اللہ سے قریب تر</string>
     <string name="onb_streak_caption">ہر سلسلہ پہلے دن سے شروع ہوتا ہے</string>
     <string name="onb_weekday_mon">پیر</string>
     <string name="onb_weekday_tue">منگل</string>
@@ -899,7 +899,7 @@
     <string name="onb_guide_lock_3">**حسب ضرورت بنائیں** پر ٹیپ کریں، پھر لاک اسکرین چنیں۔</string>
     <string name="onb_guide_lock_4">گھڑی کے نیچے والے خانے پر ٹیپ کریں۔</string>
     <string name="onb_guide_lock_5">فہرست میں **Tazkir** تلاش کریں اور ٹیپ کریں۔</string>
-    <string name="onb_guide_lock_6">اپنا مطلوبہ ویجیٹ چنیں — ہو گیا!</string>
+    <string name="onb_guide_lock_6">اپنا مطلوبہ ویجیٹ چنیں۔ ہو گیا!</string>
     <string name="onb_guide_done">سمجھ گیا!</string>
     <string name="settings_daily_ayahs">روزانہ آیات</string>
     <string name="settings_daily_ayahs_value">روزانہ %1$s</string>

@@ -580,8 +580,8 @@
     <!-- Qibla, best effort: the compass has been unusable for twenty seconds. The bearing and the
          distance need no sensor, so they stay; the needle does not. -->
     <string name="qibla_best_effort_title">Boussole indisponible</string>
-    <string name="qibla_best_effort_calibration">La boussole de ce téléphone n’a pas pu être calibrée. L’azimut et la distance affichés sont exacts — servez-vous-en avec une autre boussole.</string>
-    <string name="qibla_best_effort_interference">Les interférences magnétiques sont ici trop fortes pour la boussole de ce téléphone. L’azimut et la distance affichés sont exacts — servez-vous-en avec une autre boussole.</string>
+    <string name="qibla_best_effort_calibration">La boussole de ce téléphone n’a pas pu être calibrée. L’azimut et la distance affichés sont exacts. Servez-vous-en avec une autre boussole.</string>
+    <string name="qibla_best_effort_interference">Les interférences magnétiques sont ici trop fortes pour la boussole de ce téléphone. L’azimut et la distance affichés sont exacts. Servez-vous-en avec une autre boussole.</string>
     <string name="qibla_distance">La Mecque · à %1$s km</string>
     <string name="qibla_bearing">%1$s°</string>
     <string name="qibla_cardinal_north">N</string>
@@ -846,7 +846,7 @@
     <string name="onb_skip">Passer</string>
     <string name="onb_continue">Continuer</string>
     <string name="onb_language_title">Choisissez votre langue</string>
-    <string name="onb_splash_tagline">Chaque jour avec la parole d’Allah</string>
+    <string name="onb_splash_tagline">Chaque jour, un verset.\nChaque verset, une leçon.</string>
     <string name="onb_splash_cta">Commencer</string>
     <string name="onb_intro_title">Construisons une routine spirituelle pour vous</string>
     <string name="onb_intro_body">Répondez à quelques questions pour que nous choisissions ce qui touche votre cœur. Vos réponses restent sur ce téléphone.</string>
@@ -926,7 +926,7 @@
     <string name="onb_guide_lock_3">Touchez **Personnaliser**, puis choisissez l’écran verrouillé.</string>
     <string name="onb_guide_lock_4">Touchez la case sous l’heure.</string>
     <string name="onb_guide_lock_5">Trouvez **Tazkir** dans la liste et touchez-le.</string>
-    <string name="onb_guide_lock_6">Choisissez le widget voulu — c’est fait !</string>
+    <string name="onb_guide_lock_6">Choisissez le widget voulu. C’est fait !</string>
     <string name="onb_guide_done">Compris !</string>
     <string name="settings_daily_ayahs">Versets du jour</string>
     <string name="settings_daily_ayahs_value">%1$s par jour</string>

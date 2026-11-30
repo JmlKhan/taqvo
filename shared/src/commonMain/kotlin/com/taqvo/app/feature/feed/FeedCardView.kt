@@ -146,7 +146,7 @@ fun FeedCardView(
                 }
                 Spacer(Modifier.height(GAP))
                 Text(
-                    "— ${card.reference}",
+                    card.reference,
                     modifier = Modifier.fillMaxWidth(),
                     style = referenceTextStyle(fonts, FeedTypeScale.REFERENCE_SP, ink, align).withShadow(shadow),
                 )

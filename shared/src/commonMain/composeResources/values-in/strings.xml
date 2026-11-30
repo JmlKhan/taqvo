@@ -556,8 +556,8 @@
     <string name="qibla_interference_title">Gangguan magnet</string>
     <string name="qibla_interference_help">Menjauhlah dari logam, magnet, casing, dan kabel. Kompas tidak bisa membaca medan bumi selama ada medan yang lebih kuat di dekatnya.</string>
     <string name="qibla_best_effort_title">Kompas tidak tersedia</string>
-    <string name="qibla_best_effort_calibration">Kompas ponsel ini tidak bisa dikalibrasi. Arah dan jarak yang ditampilkan sudah benar — gunakan keduanya bersama kompas lain.</string>
-    <string name="qibla_best_effort_interference">Gangguan magnet di sini terlalu kuat untuk kompas ponsel ini. Arah dan jarak yang ditampilkan sudah benar — gunakan keduanya bersama kompas lain.</string>
+    <string name="qibla_best_effort_calibration">Kompas ponsel ini tidak bisa dikalibrasi. Arah dan jarak yang ditampilkan sudah benar. Gunakan keduanya bersama kompas lain.</string>
+    <string name="qibla_best_effort_interference">Gangguan magnet di sini terlalu kuat untuk kompas ponsel ini. Arah dan jarak yang ditampilkan sudah benar. Gunakan keduanya bersama kompas lain.</string>
     <string name="qibla_distance">Makkah · %1$s km dari sini</string>
     <string name="qibla_bearing">%1$s°</string>
     <string name="qibla_cardinal_north">U</string>
@@ -814,7 +814,7 @@
     <string name="onb_skip">Lewati</string>
     <string name="onb_continue">Lanjut</string>
     <string name="onb_language_title">Pilih bahasa Anda</string>
-    <string name="onb_splash_tagline">Setiap hari bersama firman Allah</string>
+    <string name="onb_splash_tagline">Setiap hari satu ayat,\nSetiap ayat satu pelajaran.</string>
     <string name="onb_splash_cta">Mulai</string>
     <string name="onb_intro_title">Mari susun rutinitas spiritual untuk Anda</string>
     <string name="onb_intro_body">Jawab beberapa pertanyaan agar kami bisa memilih yang menyentuh hati Anda. Jawaban Anda tetap di ponsel ini.</string>
@@ -835,7 +835,7 @@
     <string name="onb_content_mix">Campuran semuanya</string>
     <string name="onb_journey_title">Tentang perjalanan iman Anda</string>
     <string name="onb_journey_body">Jawaban Anda membantu kami menyesuaikan aplikasi untuk Anda.</string>
-    <string name="onb_streak_title">Sedikit setiap hari — makin dekat kepada Allah</string>
+    <string name="onb_streak_title">Sedikit setiap hari, makin dekat kepada Allah</string>
     <string name="onb_streak_caption">Setiap rangkaian dimulai dari hari ke-1</string>
     <string name="onb_weekday_mon">Sn</string>
     <string name="onb_weekday_tue">Sl</string>
@@ -894,7 +894,7 @@
     <string name="onb_guide_lock_3">Ketuk **Sesuaikan**, lalu pilih Layar Kunci.</string>
     <string name="onb_guide_lock_4">Ketuk kotak di bawah jam.</string>
     <string name="onb_guide_lock_5">Temukan **Tazkir** di daftar lalu ketuk.</string>
-    <string name="onb_guide_lock_6">Pilih widget yang Anda mau — selesai!</string>
+    <string name="onb_guide_lock_6">Pilih widget yang Anda mau. Selesai!</string>
     <string name="onb_guide_done">Mengerti!</string>
     <string name="settings_daily_ayahs">Ayat harian</string>
     <string name="settings_daily_ayahs_value">%1$s per hari</string>

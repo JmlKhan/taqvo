@@ -561,8 +561,8 @@
     <string name="qibla_interference_help">ধাতু, চুম্বক, কেস ও তার থেকে দূরে সরুন। কাছে আরও শক্তিশালী কিছু থাকলে কম্পাস পৃথিবীর চৌম্বক ক্ষেত্র পড়তে পারে না।</string>
     <!-- Best effort: the bearing and the distance need no sensor, so they stay. -->
     <string name="qibla_best_effort_title">কম্পাস পাওয়া যাচ্ছে না</string>
-    <string name="qibla_best_effort_calibration">এই ফোনের কম্পাস ক্যালিব্রেট করা যায়নি। দেখানো দিক ও দূরত্ব সঠিক — আলাদা একটি কম্পাসের সঙ্গে সেগুলো কাজে লাগান।</string>
-    <string name="qibla_best_effort_interference">এখানকার চৌম্বকীয় প্রভাব এই ফোনের কম্পাসের জন্য খুব বেশি। দেখানো দিক ও দূরত্ব সঠিক — আলাদা একটি কম্পাসের সঙ্গে সেগুলো কাজে লাগান।</string>
+    <string name="qibla_best_effort_calibration">এই ফোনের কম্পাস ক্যালিব্রেট করা যায়নি। দেখানো দিক ও দূরত্ব সঠিক। আলাদা একটি কম্পাসের সঙ্গে সেগুলো কাজে লাগান।</string>
+    <string name="qibla_best_effort_interference">এখানকার চৌম্বকীয় প্রভাব এই ফোনের কম্পাসের জন্য খুব বেশি। দেখানো দিক ও দূরত্ব সঠিক। আলাদা একটি কম্পাসের সঙ্গে সেগুলো কাজে লাগান।</string>
     <string name="qibla_distance">মক্কা · %1$s কিমি দূরে</string>
     <string name="qibla_bearing">%1$s°</string>
     <string name="qibla_cardinal_north">উ</string>
@@ -824,7 +824,7 @@
     <string name="onb_skip">এড়িয়ে যান</string>
     <string name="onb_continue">চালিয়ে যান</string>
     <string name="onb_language_title">আপনার ভাষা বেছে নিন</string>
-    <string name="onb_splash_tagline">প্রতিদিন আল্লাহর কালামের সাথে</string>
+    <string name="onb_splash_tagline">প্রতিদিন একটি আয়াত,\nপ্রতিটি আয়াতে একটি শিক্ষা।</string>
     <string name="onb_splash_cta">শুরু করুন</string>
     <string name="onb_intro_title">চলুন আপনার জন্য একটি আত্মিক রুটিন গড়ি</string>
     <string name="onb_intro_body">কয়েকটি প্রশ্নের উত্তর দিন, যাতে আমরা আপনার হৃদয় ছোঁয়া বিষয় বেছে নিতে পারি। আপনার উত্তর শুধু এই ফোনেই থাকে।</string>
@@ -845,7 +845,7 @@
     <string name="onb_content_mix">সবকিছুর মিশ্রণ</string>
     <string name="onb_journey_title">আপনার ঈমানের পথচলা</string>
     <string name="onb_journey_body">আপনার উত্তর অ্যাপটিকে আপনার মতো করে সাজাতে সাহায্য করে।</string>
-    <string name="onb_streak_title">প্রতিদিন একটু — আল্লাহর আরও কাছে</string>
+    <string name="onb_streak_title">প্রতিদিন একটু, আল্লাহর আরও কাছে</string>
     <string name="onb_streak_caption">প্রতিটি ধারা শুরু হয় ১ম দিন থেকে</string>
     <string name="onb_weekday_mon">সোম</string>
     <string name="onb_weekday_tue">মঙ্গল</string>
@@ -904,7 +904,7 @@
     <string name="onb_guide_lock_3">**কাস্টমাইজ** ট্যাপ করুন, তারপর লক স্ক্রিন বেছে নিন।</string>
     <string name="onb_guide_lock_4">ঘড়ির নিচের ঘরটিতে ট্যাপ করুন।</string>
     <string name="onb_guide_lock_5">তালিকায় **Tazkir** খুঁজে ট্যাপ করুন।</string>
-    <string name="onb_guide_lock_6">পছন্দের উইজেট বেছে নিন — হয়ে গেল!</string>
+    <string name="onb_guide_lock_6">পছন্দের উইজেট বেছে নিন। হয়ে গেল!</string>
     <string name="onb_guide_done">বুঝেছি!</string>
     <string name="settings_daily_ayahs">দৈনিক আয়াত</string>
     <string name="settings_daily_ayahs_value">দিনে %1$sটি</string>

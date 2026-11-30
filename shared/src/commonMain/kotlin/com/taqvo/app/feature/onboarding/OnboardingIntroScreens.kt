@@ -37,6 +37,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -44,10 +45,15 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.datetime.DayOfWeek
+import org.jetbrains.compose.resources.Font
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import com.taqvo.app.design.components.drawLogo
 import com.taqvo.app.design.LocalTaqvoColors
+import com.taqvo.app.design.TaqvoText
+import com.taqvo.app.i18n.LocalPlatformFormat
+import com.taqvo.app.i18n.UiLanguage
+import com.taqvo.app.resources.lora_regular
 import com.taqvo.app.design.WallpaperDusk
 import com.taqvo.app.design.components.TaqvoPrimaryButton
 import com.taqvo.app.resources.Res
@@ -95,15 +101,46 @@ internal fun SplashScreen(onStart: () -> Unit) {
             Box(Modifier.size(180.dp), contentAlignment = Alignment.Center) {
                 Canvas(Modifier.fillMaxSize()) { drawLogo(dusk.accent, dusk.accent) }
             }
-            Spacer(Modifier.height(36.dp))
+            Spacer(Modifier.height(28.dp))
             OnbTitle(stringResource(Res.string.app_name), color = dusk.ink)
-            Spacer(Modifier.height(10.dp))
-            OnbBody(stringResource(Res.string.onb_splash_tagline), color = dusk.secondary)
-            Spacer(Modifier.height(20.dp))
-            // The founder's credit: a name, so it is not translated.
-            OnbBody("by Asadbek Qurbon", color = dusk.secondary.copy(alpha = 0.8f))
+            Spacer(Modifier.height(16.dp))
+            // A short rule in the mark's own gold sets the motto apart from the name, as an inscription.
+            Box(Modifier.size(width = 28.dp, height = 2.dp).clip(CircleShape).background(dusk.accent.copy(alpha = 0.7f)))
+            Spacer(Modifier.height(16.dp))
+            SplashMotto(stringResource(Res.string.onb_splash_tagline), color = dusk.ink.copy(alpha = 0.92f))
         },
-        footer = { LightButton(stringResource(Res.string.onb_splash_cta), onStart) },
+        footer = {
+            // The founder's credit: a name, so it is not translated. Small and by the button, as a
+            // signature, so it does not compete with the motto.
+            Text(
+                "by Asadbek Qurbon",
+                modifier = Modifier.fillMaxWidth(),
+                style = TaqvoText.caption.copy(fontSize = 13.sp, lineHeight = 18.sp),
+                color = dusk.secondary.copy(alpha = 0.7f),
+                textAlign = TextAlign.Center,
+            )
+            Spacer(Modifier.height(14.dp))
+            LightButton(stringResource(Res.string.onb_splash_cta), onStart)
+        },
+    )
+}
+
+/**
+ * The app's motto, set as a couplet in Lora, the serif the feed sets the ayahs in. Lora has every
+ * letter of both Uzbek scripts (Manrope lacks Ҳ, Қ and Ғ); it has no Arabic or Bengali, so Arabic,
+ * Urdu and Bengali take the phone's own face for the whole line rather than a mix of two.
+ */
+@Composable
+private fun SplashMotto(text: String, color: Color) {
+    val language = UiLanguage.of(LocalPlatformFormat.current.languageTag())
+    val serif = language.latinScript || language == UiLanguage.UZBEK_CYRILLIC
+    val lora = Font(Res.font.lora_regular)
+    val family = remember(serif, lora) { if (serif) FontFamily(lora) else FontFamily.Default }
+    Text(
+        text,
+        style = TextStyle(fontFamily = family, fontSize = 21.sp, lineHeight = if (serif) 31.sp else 33.sp),
+        color = color,
+        textAlign = TextAlign.Center,
     )
 }
 

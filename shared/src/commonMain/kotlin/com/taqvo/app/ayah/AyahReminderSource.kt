@@ -2,6 +2,7 @@ package com.taqvo.app.ayah
 
 import com.taqvo.app.i18n.PlatformFormat
 import com.taqvo.app.i18n.UiLanguage
+import com.taqvo.app.i18n.UzbekCyrillic
 import com.taqvo.app.notifications.AyahReminderText
 import com.taqvo.app.quran.QuranSource
 import com.taqvo.app.quran.ReadingSettings
@@ -21,7 +22,12 @@ class AyahReminderSource(private val quran: QuranSource) {
         reading: ReadingSettings,
         platformFormat: PlatformFormat,
     ): List<AyahReminderText> {
-        val arabicUi = UiLanguage.of(platformFormat.languageTag()) == UiLanguage.ARABIC
+        val uiLanguage = UiLanguage.of(platformFormat.languageTag())
+        val arabicUi = uiLanguage == UiLanguage.ARABIC
+        // The bundled Uzbek translation (uz.sodik) is Cyrillic only; under the Latin interface the
+        // reminder is in Latin, as the rest of the notification is. A machine transliteration, as
+        // content.db's uz-Latn text is, with the same caveat before release (see its sources note).
+        val latinUzbek = uiLanguage == UiLanguage.UZBEK && reading.translationId.substringBefore('.') == "uz"
         val surahs = quran.surahs().associateBy { it.number }
         val arabicByRef = mutableMapOf<Pair<Int, Int>, String?>()
         suspend fun arabic(ref: Pair<Int, Int>): String? =
@@ -33,7 +39,12 @@ class AyahReminderSource(private val quran: QuranSource) {
         return refs.mapNotNull { ref ->
             val (surah, ayah) = ref
             val arabicText = arabicByRef[ref] ?: return@mapNotNull null
-            val translation = if (translationOn) quran.translationText(reading.translationId, surah, ayah)?.takeIf { it.isNotBlank() } else null
+            val translation = if (translationOn) {
+                quran.translationText(reading.translationId, surah, ayah)?.takeIf { it.isNotBlank() }
+                    ?.let { if (latinUzbek) UzbekCyrillic.toLatin(it) else it }
+            } else {
+                null
+            }
             val body = when {
                 format == AyahFormat.ARABIC || translation == null -> arabicText
                 format == AyahFormat.TRANSLATION -> translation

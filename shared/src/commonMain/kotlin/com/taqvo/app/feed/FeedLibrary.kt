@@ -33,5 +33,5 @@ private const val TRANSLATION_CREDIT = "Shayx Muhammad Sodiq tarjimasi"
 fun FeedCard.copyText(withArabic: Boolean): String = buildString {
     if (withArabic) append(item.arabic).append("\n\n")
     translation?.let { append(it) }
-    append("\n\n— ").append(reference).append(" (").append(TRANSLATION_CREDIT).append(")")
+    append("\n\n").append(reference).append(" (").append(TRANSLATION_CREDIT).append(")")
 }.trim()

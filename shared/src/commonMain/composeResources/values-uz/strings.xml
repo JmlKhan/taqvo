@@ -136,7 +136,7 @@
     <string name="settings_widgets_count">%2$s tadan %1$s tasi qo‘shilgan</string>
     <string name="widgets_intro">Keyingi namoz va bugungi oyat bosh ekraningizda, Tazkir’ni ochmasdan.</string>
     <string name="widgets_intro_ios">Keyingi namoz va bugungi oyat bosh ekran va qulf ekraningizda, Tazkir’ni ochmasdan.</string>
-    <string name="widgets_background_note">Barcha Tazkir vidjetlari uchun. Tizim — telefoningizning yorug‘ va qorong‘i sozlamasiga ergashadi.</string>
+    <string name="widgets_background_note">Barcha Tazkir vidjetlari uchun. Tizim telefoningizning yorug‘ va qorong‘i sozlamasiga ergashadi.</string>
     <string name="widgets_prayer_label">NAMOZ VAQTLARI</string>
     <string name="widgets_prayer_name">Namoz vaqtlari</string>
     <string name="widgets_prayer_body">Jonli teskari sanoqli keyingi namoz va bugungi vaqtlar. Kichik yoki keng.</string>
@@ -161,7 +161,7 @@
     <string name="widgets_step_ios_hold_1">Bosh ekrandagi **Tazkir** belgisini bosib turing.</string>
     <string name="widgets_step_ios_hold_2">%1$s va o‘lchamni tanlang.</string>
     <string name="widgets_step_ios_hold_3">U bosh ekraningizga tushadi. Uni xohlagan joyingizga suring.</string>
-    <string name="widgets_ios_fallback">Belgini bosib turganda vidjetlar chiqmadimi? Bosh ekranning bo‘sh qismini bosib turing, yuqoridagi **Edit** tugmasini bosing (iOS 27 va undan keyingi versiyalarda — mo‘yqalam), so‘ng **Add Widget**ni bosing va Tazkir’ni qidiring.</string>
+    <string name="widgets_ios_fallback">Belgini bosib turganda vidjetlar chiqmadimi? Bosh ekranning bo‘sh qismini bosib turing, yuqoridagi **Edit** tugmasini bosing (iOS 27 va undan keyingi versiyalarda, mo‘yqalam), so‘ng **Add Widget**ni bosing va Tazkir’ni qidiring.</string>
     <string name="widgets_step_ios_plus_1">Bosh ekraningizning bo‘sh qismini bosib turing.</string>
     <string name="widgets_step_ios_plus_2">Yuqori burchakdagi **+** belgisini bosing.</string>
     <string name="widgets_step_ios_plus_3">Tazkir’ni qidiring va %1$sni tanlang.</string>
@@ -186,7 +186,7 @@
     <string name="theme_system">Tizim</string>
     <string name="theme_light">Yorug‘</string>
     <string name="theme_dark">Qorong‘i</string>
-    <string name="appearance_note">Tizim — qurilmangizning yorug‘ va qorong‘i sozlamasiga ergashadi.</string>
+    <string name="appearance_note">Tizim qurilmangizning yorug‘ va qorong‘i sozlamasiga ergashadi.</string>
     <string name="location_use_my_location">Joylashuvimdan foydalanish</string>
     <string name="location_in_use">FOYDALANILMOQDA</string>
     <string name="location_city">Shahar</string>
@@ -499,8 +499,8 @@
     <string name="qibla_interference_title">Magnit xalaqit</string>
     <string name="qibla_interference_help">Metall, magnitlar, g‘iloflar va simlardan uzoqlashing. Yaqinda kuchliroq narsa bo‘lsa, kompas Yerning maydonini o‘qiy olmaydi.</string>
     <string name="qibla_best_effort_title">Kompas mavjud emas</string>
-    <string name="qibla_best_effort_calibration">Bu telefonning kompasini sozlab bo‘lmadi. Ko‘rsatilgan yo‘nalish va masofa to‘g‘ri — ulardan alohida kompas bilan foydalaning.</string>
-    <string name="qibla_best_effort_interference">Bu yerdagi magnit xalaqit bu telefonning kompasi uchun juda kuchli. Ko‘rsatilgan yo‘nalish va masofa to‘g‘ri — ulardan alohida kompas bilan foydalaning.</string>
+    <string name="qibla_best_effort_calibration">Bu telefonning kompasini sozlab bo‘lmadi. Ko‘rsatilgan yo‘nalish va masofa to‘g‘ri. Ulardan alohida kompas bilan foydalaning.</string>
+    <string name="qibla_best_effort_interference">Bu yerdagi magnit xalaqit bu telefonning kompasi uchun juda kuchli. Ko‘rsatilgan yo‘nalish va masofa to‘g‘ri. Ulardan alohida kompas bilan foydalaning.</string>
     <string name="qibla_distance">Makka · %1$s km uzoqlikda</string>
     <string name="qibla_bearing">%1$s°</string>
     <string name="qibla_cardinal_north">Sh</string>
@@ -638,7 +638,7 @@
     <string name="recitation_read_aloud_translation">Tarjimani ovoz chiqarib o‘qish</string>
     <string name="recitation_read_aloud_tafsir">Tafsirni ovoz chiqarib o‘qish</string>
     <string name="recitation_read_aloud_detail">%1$s, %2$s tilida. Uni shu telefondagi ovoz o‘qiydi, shuning uchun internetsiz ishlaydi.</string>
-    <string name="recitation_read_aloud_missing">Telefoningizga bepul %1$s ovozi kerak — bir martalik kichik yuklama.</string>
+    <string name="recitation_read_aloud_missing">Telefoningizga bepul %1$s ovozi kerak, bir martalik kichik yuklama.</string>
     <string name="recitation_read_aloud_get_voice">Ovozni olish</string>
     <string name="recitation_settings_downloads">YUKLAB OLINGANLAR · %1$s</string>
     <string name="recitation_settings_surahs_one">%1$s sura · %2$s</string>
@@ -750,7 +750,7 @@
     <string name="onb_skip">O‘tkazib yuborish</string>
     <string name="onb_continue">Davom etish</string>
     <string name="onb_language_title">Tilni tanlang</string>
-    <string name="onb_splash_tagline">Har kuni Alloh kalomi bilan</string>
+    <string name="onb_splash_tagline">Har kun bir oyat,\nHar oyat bir ibrat.</string>
     <string name="onb_splash_cta">Boshlash</string>
     <string name="onb_intro_title">Sizga mos ma’naviy dastur tuzaylik</string>
     <string name="onb_intro_body">Qalbingizga yaqin kontentni tanlashimiz uchun bir nechta savolga javob bering. Javoblaringiz faqat shu qurilmada saqlanadi.</string>
@@ -771,7 +771,7 @@
     <string name="onb_content_mix">Hammasidan aralash</string>
     <string name="onb_journey_title">Iymon yo‘lingiz haqida</string>
     <string name="onb_journey_body">Javoblaringiz ilovani aynan sizga moslashtirishga yordam beradi.</string>
-    <string name="onb_streak_title">Har kuni oz-ozdan — Allohga yaqinroq</string>
+    <string name="onb_streak_title">Har kuni oz-ozdan, Allohga yaqinroq</string>
     <string name="onb_streak_caption">Har bir seriya 1-kundan boshlanadi</string>
     <string name="onb_weekday_mon">Du</string>
     <string name="onb_weekday_tue">Se</string>
@@ -788,7 +788,7 @@
     <string name="onb_use_tasbeh">Zikr sanagich (tasbeh)</string>
     <string name="onb_use_quran_reading">Qur’on o‘qish</string>
     <string name="onb_use_daily_habit">Kundalik ma’naviy odat</string>
-    <string name="onb_reminders_title">To‘g‘ri vaqtda — to‘g‘ri oyat</string>
+    <string name="onb_reminders_title">To‘g‘ri vaqtda to‘g‘ri oyat</string>
     <string name="onb_reminders_subtitle">Har kuni Alloh so‘zlarini eslash qalbga xotirjamlik olib keladi</string>
     <string name="onb_reminders_now">hozir</string>
     <string name="onb_reminders_count">Nechta</string>
@@ -830,7 +830,7 @@
     <string name="onb_guide_lock_3">**Customize** tugmasini bosing, so‘ng qulf ekranini tanlang.</string>
     <string name="onb_guide_lock_4">Soat ostidagi katakchani bosing.</string>
     <string name="onb_guide_lock_5">Ro‘yxatdan **Tazkir**’ni toping va bosing.</string>
-    <string name="onb_guide_lock_6">Kerakli vidjetni tanlang — tayyor!</string>
+    <string name="onb_guide_lock_6">Kerakli vidjetni tanlang. Tayyor!</string>
     <string name="onb_guide_done">Tushunarli!</string>
     <string name="settings_daily_ayahs">Kunlik oyatlar</string>
     <string name="settings_daily_ayahs_value">Kuniga %1$s ta</string>
