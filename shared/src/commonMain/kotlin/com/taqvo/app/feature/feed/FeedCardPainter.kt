@@ -1,6 +1,7 @@
 package com.taqvo.app.feature.feed
 
 import androidx.compose.ui.geometry.Offset
+import com.taqvo.app.design.components.LOGO_ASPECT
 import com.taqvo.app.design.components.drawLogoAt
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
@@ -140,7 +141,7 @@ private fun DrawScope.drawCover(image: ImageBitmap) {
 
 /**
  * The app's mark and name, side by side at about 60% (feed spec §9), centred on [topCentre]: the
- * crescent and star from the launcher icon, drawn small, then "Tazkir".
+ * calendar, mosque and bell from the launcher icon, drawn small, then "Tazkir".
  */
 private fun DrawScope.drawWatermark(
     topCentre: Offset,
@@ -157,7 +158,7 @@ private fun DrawScope.drawWatermark(
         TextStyle(fontFamily = fonts.reference, fontWeight = FontWeight.SemiBold, fontSize = WATERMARK_SP.sp, color = tint),
         density = density,
     )
-    val markWidth = MARK_HEIGHT * unit * 0.8f
+    val markWidth = MARK_HEIGHT * unit * LOGO_ASPECT
     val gap = 6f * unit
     val total = markWidth + gap + name.size.width
     val startX = topCentre.x - total / 2
@@ -166,9 +167,9 @@ private fun DrawScope.drawWatermark(
     drawText(name, topLeft = Offset(startX + markWidth + gap, topCentre.y + (height - name.size.height) / 2))
 }
 
-/** The launcher icon's crescent and star, [height] tall. */
+/** The launcher icon's mark, [height] tall. */
 private fun DrawScope.drawMark(topCentre: Offset, height: Float, tint: Color) =
-    drawLogoAt(topCentre, height, tint, tint)
+    drawLogoAt(topCentre, height, tint)
 
 private const val CARD_UNITS = 400f
 private const val SIDE = 36f

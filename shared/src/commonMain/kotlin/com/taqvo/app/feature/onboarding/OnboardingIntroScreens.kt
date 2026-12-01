@@ -99,7 +99,7 @@ internal fun SplashScreen(onStart: () -> Unit) {
         },
         content = {
             Box(Modifier.size(180.dp), contentAlignment = Alignment.Center) {
-                Canvas(Modifier.fillMaxSize()) { drawLogo(dusk.accent, dusk.accent) }
+                Canvas(Modifier.fillMaxSize()) { drawLogo(dusk.accent) }
             }
             Spacer(Modifier.height(28.dp))
             OnbTitle(stringResource(Res.string.app_name), color = dusk.ink)
@@ -264,7 +264,7 @@ internal fun JourneyScreen(progress: Float?, onContinue: () -> Unit) {
                 Canvas(Modifier.fillMaxSize()) {
                     drawCircle(Brush.radialGradient(listOf(colors.ring.copy(alpha = 0.35f), Color.Transparent)), radius = size.minDimension / 2)
                 }
-                Canvas(Modifier.size(150.dp)) { drawLogo(colors.ring, colors.ring) }
+                Canvas(Modifier.size(150.dp)) { drawLogo(colors.ring) }
             }
             Spacer(Modifier.height(28.dp))
             OnbTitle(stringResource(Res.string.onb_journey_title))

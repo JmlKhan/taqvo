@@ -64,7 +64,7 @@ import com.taqvo.app.design.components.drawNoEntry
 import com.taqvo.app.design.components.drawPhone
 import com.taqvo.app.design.components.drawShare
 import com.taqvo.app.design.components.drawStar
-import com.taqvo.app.design.components.drawLogo
+import com.taqvo.app.design.components.drawAppIconMark
 import com.taqvo.app.i18n.isLatinScriptUi
 import com.taqvo.app.i18n.uiLanguage
 import com.taqvo.app.resources.Res
@@ -425,10 +425,10 @@ private fun AppIconTile(contentDescription: String, size: Dp, onClick: () -> Uni
             .clickable(onClickLabel = contentDescription, role = Role.Button, onClick = onClick)
             .semantics { this.contentDescription = contentDescription },
     ) {
-        // The launcher draws the mark at 78 % of its canvas so no mask clips it; the same here.
-        Canvas(Modifier.fillMaxSize()) { scale(0.78f) { drawLogo(IconAmber, IconAmber) } }
+        // The mark as the launcher icon draws it on its tile.
+        Canvas(Modifier.fillMaxSize()) { drawAppIconMark(Color.White, IconAmber) }
     }
 }
 
-private val IconGreen = Color(0xFF002D24)
-private val IconAmber = Color(0xFFE3A21C)
+private val IconGreen = Color(0xFF005536)
+private val IconAmber = Color(0xFFE8A71A)

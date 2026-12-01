@@ -1,73 +1,72 @@
 package com.taqvo.app.design.components
 
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.PathOperation
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.drawscope.withTransform
-import kotlin.math.PI
-import kotlin.math.cos
-import kotlin.math.sin
+import androidx.compose.ui.graphics.vector.PathParser
 
 /**
- * Tazkir's mark: a crescent with an eight-pointed star, the glyph of the app icon, traced from the
- * icon's own artwork. It lives in a 1024-unit square with the glyph centred, so a caller that wants
- * it [size] wide scales by `size / LOGO_SPACE`.
+ * Tazkir's mark: a calendar with a domed mosque and crescent inside and a bell over its corner. Its path
+ * data comes from tools/app-icons.py (LogoPaths.kt), the same source as the launcher and store icons.
+ * Below [SMALL_BELOW_DP] tall the crescent and finial are left out, as on the notification icon.
  */
-const val LOGO_SPACE = 1024f
+private fun path(d: String): Path = PathParser().parsePathString(d).toPath()
 
-private const val FROM_ICON = 1024f / 432f
+private val ink: List<Path> by lazy { listOf(LOGO_FRAME, LOGO_RINGS, LOGO_DOME).map(::path) }
+private val crown: List<Path> by lazy { listOf(LOGO_FINIAL, LOGO_MOON).map(::path) }
+private val bell: Path by lazy { path(LOGO_BELL) }
 
-// The icon artwork's own 432 px space: the glyph's box is x 115..318, y 100..308.
-private fun x(v: Float) = (v - 216.5f) * FROM_ICON + 512f
-private fun y(v: Float) = (v - 204f) * FROM_ICON + 512f
+/** Below this height (dp) the mark drops its crescent and finial, which would be under a pixel. */
+const val SMALL_BELOW_DP = 24f
 
-private fun circle(cx: Float, cy: Float, r: Float) = Path().apply {
-    addOval(androidx.compose.ui.geometry.Rect(Offset(x(cx - r), y(cy - r)), Offset(x(cx + r), y(cy + r))))
-}
+/** The mark's width over its height, for a caller that lays something out beside it. */
+const val LOGO_ASPECT = LOGO_BOX_W / LOGO_BOX_H
 
-private val crescent: Path by lazy {
-    Path.combine(PathOperation.Difference, circle(218.4f, 201.8f, 104.1f), circle(243.2f, 187.2f, 87.2f))
-}
+/** The mark's height as a share of the square [drawLogo] fills. */
+private const val LOGO_HEIGHT = 0.6f
 
-private val star: Path by lazy {
-    Path().apply {
-        // Eight points, the four on the axes long and the four between them short.
-        val cx = 252f
-        val cy = 185f
-        for (i in 0 until 16) {
-            val angle = i * PI.toFloat() / 8 - PI.toFloat() / 2
-            val r = when {
-                i % 4 == 0 -> 42f
-                i % 2 == 0 -> 27f
-                else -> 9f
-            }
-            val px = x(cx + r * cos(angle))
-            val py = y(cy + r * sin(angle))
-            if (i == 0) moveTo(px, py) else lineTo(px, py)
-        }
-        close()
+/** The mark's height as a share of the tile on the app icon (the launcher, the App Store). */
+private const val APP_ICON_HEIGHT = 0.64f
+
+/**
+ * The mark [height] tall with the top of its box at [topCentre]: the calendar and mosque in [color], the
+ * bell in [accent]. A translucent colour is applied to the mark as a whole, so its overlapping parts
+ * don't show through each other.
+ */
+fun DrawScope.drawLogoAt(topCentre: Offset, height: Float, color: Color, accent: Color = color) {
+    val k = height / LOGO_BOX_H
+    val width = LOGO_BOX_W * k
+    val alpha = maxOf(color.alpha, accent.alpha)
+    val layered = alpha < 1f
+    if (layered) {
+        val bounds = Rect(topCentre.x - width / 2, topCentre.y, topCentre.x + width / 2, topCentre.y + height)
+        drawIntoCanvas { it.saveLayer(bounds, Paint().apply { this.alpha = alpha }) }
     }
-}
-
-/** The mark in its own [LOGO_SPACE] square at the scope's origin: [crescentColor] and [starColor]. */
-fun DrawScope.drawLogoGlyph(crescentColor: Color, starColor: Color) {
-    drawPath(crescent, crescentColor)
-    drawPath(star, starColor)
-}
-
-/** The mark scaled to fill the scope's shorter side. */
-fun DrawScope.drawLogo(crescentColor: Color, starColor: Color) {
-    val k = size.minDimension / LOGO_SPACE
-    withTransform({ scale(k, k, Offset.Zero) }) { drawLogoGlyph(crescentColor, starColor) }
-}
-
-/** The mark [height] tall (its box is about 0.48 of the square) with its top edge at [topCentre]. */
-fun DrawScope.drawLogoAt(topCentre: Offset, height: Float, crescentColor: Color, starColor: Color) {
-    val k = height / (LOGO_SPACE * 0.4875f)
+    val solid = { c: Color -> if (layered) c.copy(alpha = c.alpha / alpha) else c }
     withTransform({
-        translate(topCentre.x - 512f * k, topCentre.y - y(100f) * k)
+        translate(topCentre.x - (LOGO_BOX_X + LOGO_BOX_W / 2) * k, topCentre.y - LOGO_BOX_Y * k)
         scale(k, k, Offset.Zero)
-    }) { drawLogoGlyph(crescentColor, starColor) }
+    }) {
+        val parts = if (height / density < SMALL_BELOW_DP) ink else ink + crown
+        parts.forEach { drawPath(it, solid(color)) }
+        drawPath(bell, solid(accent))
+    }
+    if (layered) drawIntoCanvas { it.restore() }
+}
+
+/** The mark centred in the scope, [LOGO_HEIGHT] of its shorter side tall. */
+fun DrawScope.drawLogo(color: Color, accent: Color = color) {
+    val height = size.minDimension * LOGO_HEIGHT
+    drawLogoAt(Offset(size.width / 2, (size.height - height) / 2), height, color, accent)
+}
+
+/** The mark as the app icon draws it on its tile: [APP_ICON_HEIGHT] of the scope, centred. */
+fun DrawScope.drawAppIconMark(color: Color, accent: Color = color) {
+    val height = size.minDimension * APP_ICON_HEIGHT
+    drawLogoAt(Offset(size.width / 2, (size.height - height) / 2), height, color, accent)
 }

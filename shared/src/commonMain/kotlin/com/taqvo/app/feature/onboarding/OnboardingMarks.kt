@@ -35,11 +35,11 @@ private fun DrawScope.unit() = size.minDimension / ICON_SPACE
 
 private fun DrawScope.lineStroke() = Stroke(width = ICON_STROKE * unit(), cap = StrokeCap.Round, join = StrokeJoin.Round)
 
-/** The app icon's mark: the crescent and star, in amber. */
+/** The app icon's mark, the calendar, mosque and bell, in amber. */
 @Composable
 fun LogoMark(modifier: Modifier = Modifier) {
     val colors = LocalTaqvoColors.current
-    Canvas(modifier.size(MarkSize)) { drawLogo(colors.ring, colors.ring) }
+    Canvas(modifier.size(MarkSize)) { drawLogo(colors.ring) }
 }
 
 /** A map pin: the circle of a position with a point beneath it, and the position itself in
