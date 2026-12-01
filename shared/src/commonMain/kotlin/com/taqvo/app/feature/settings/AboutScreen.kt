@@ -426,9 +426,9 @@ private fun AppIconTile(contentDescription: String, size: Dp, onClick: () -> Uni
             .semantics { this.contentDescription = contentDescription },
     ) {
         // The mark as the launcher icon draws it on its tile.
-        Canvas(Modifier.fillMaxSize()) { drawAppIconMark(IconAmber) }
+        Canvas(Modifier.fillMaxSize()) { drawAppIconMark(Color.White, IconAmber) }
     }
 }
 
-private val IconGreen = Color(0xFF002D24)
-private val IconAmber = Color(0xFFE0A93B)
+private val IconGreen = Color(0xFF005536)
+private val IconAmber = Color(0xFFE8A71A)

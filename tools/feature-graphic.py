@@ -4,10 +4,11 @@ palette and type: assets/store/feature-graphic-{en,ar}.png.
 
 Play shows it at the top of the listing and behind the video button, so the middle stays quiet
 and nothing sits near the edges. Requires Pillow with libraqm (for Arabic shaping); the Arabic
-wordmark is set in the mushaf typeface the app reads the Quran in, the tagline in the system's
-Geeza Pro, which is what an Arabic iPhone shows the app's own UI in.
+name stays "Tazkir" in Latin letters, as the Arabic store listing has it, and the tagline is set in the
+system's Geeza Pro, which is what an Arabic iPhone shows the app's own UI in.
 
-    python3 tools/feature-graphic.py
+    python3 tools/feature-graphic.py         # both
+    python3 tools/feature-graphic.py en      # English only (needs neither libraqm nor Geeza Pro)
 """
 import os
 
@@ -27,7 +28,6 @@ BG, INK, SECONDARY, HAIRLINE, AMBER, RING = (
 MANROPE_XB = os.path.join(FONTS, "Manrope-ExtraBold.ttf")
 MANROPE_R = os.path.join(FONTS, "Manrope-Regular.ttf")
 MANROPE_SB = os.path.join(FONTS, "Manrope-SemiBold.ttf")
-UTHMANIC = os.path.join(FONTS, "uthmanic_hafs.ttf")
 ARABIC_UI = next(
     (p for p in ("/System/Library/Fonts/GeezaPro.ttc", "/System/Library/Fonts/Supplemental/GeezaPro.ttc") if os.path.exists(p)),
     None,
@@ -87,12 +87,13 @@ def render(lang):
     d = ImageDraw.Draw(out)
     if rtl:
         x = W - 488
-        d.text((x, 206), "تقفو", font=ImageFont.truetype(UTHMANIC, 132), fill=INK, anchor="rs", direction="rtl")
+        # The store lists the app as "Tazkir" in Arabic too, so the name stays in Latin letters.
+        d.text((x + 6, 196), "Tazkir", font=ImageFont.truetype(MANROPE_XB, 124), fill=INK, anchor="rs")
         d.text((x, 280), "مواقيت الصلاة والقرآن والتلاوة.", font=ImageFont.truetype(ARABIC_UI, 32), fill=SECONDARY, anchor="rs", direction="rtl")
         dotted_rtl(d, x, 336, ["مجاني", "بلا إنترنت", "بلا إعلانات", "بلا تتبّع"], ImageFont.truetype(ARABIC_UI, 21), AMBER)
     else:
         x = 488
-        d.text((x - 6, 196), "Taqvo", font=ImageFont.truetype(MANROPE_XB, 124), fill=INK, anchor="ls")
+        d.text((x - 6, 196), "Tazkir", font=ImageFont.truetype(MANROPE_XB, 124), fill=INK, anchor="ls")
         d.text((x, 274), "Prayer times, Quran and recitation.", font=ImageFont.truetype(MANROPE_R, 32), fill=SECONDARY, anchor="ls")
         spaced(d, (x + 1, 334), "FREE · OFFLINE · NO ADS · NO TRACKING", ImageFont.truetype(MANROPE_SB, 20), AMBER, 3)
     os.makedirs(OUT, exist_ok=True)
@@ -102,9 +103,12 @@ def render(lang):
 
 
 if __name__ == "__main__":
-    if not features.check("raqm"):
-        raise SystemExit("Pillow was built without libraqm; Arabic would not be shaped.")
-    if ARABIC_UI is None:
-        raise SystemExit("Geeza Pro not found; this script expects macOS.")
-    render("en")
-    render("ar")
+    import sys
+    wanted = sys.argv[1:] or ["en", "ar"]
+    if "ar" in wanted:
+        if not features.check("raqm"):
+            raise SystemExit("Pillow was built without libraqm; Arabic would not be shaped.")
+        if ARABIC_UI is None:
+            raise SystemExit("Geeza Pro not found; the Arabic graphic expects macOS.")
+    for lang in wanted:
+        render(lang)

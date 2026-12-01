@@ -165,7 +165,7 @@ private fun arabicStyle(quran: Boolean, sizeSp: Float, fonts: WallpaperFonts, co
     lineHeightStyle = LineHeightStyle(alignment = LineHeightStyle.Alignment.Center, trim = LineHeightStyle.Trim.None),
 )
 
-/** The app icon's mark, the dhal (ذ), [height] tall with its top edge at [topCentre]. */
+/** The app icon's mark, the calendar, mosque and bell, [height] tall with its top edge at [topCentre]. */
 private fun DrawScope.drawMihrab(topCentre: Offset, height: Float, colors: WallpaperColors) =
     drawLogoAt(topCentre, height, colors.accent)
 

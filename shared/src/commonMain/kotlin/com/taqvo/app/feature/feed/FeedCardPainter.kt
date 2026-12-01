@@ -141,7 +141,7 @@ private fun DrawScope.drawCover(image: ImageBitmap) {
 
 /**
  * The app's mark and name, side by side at about 60% (feed spec §9), centred on [topCentre]: the
- * dhal (ذ) from the launcher icon, drawn small, then "Tazkir".
+ * calendar, mosque and bell from the launcher icon, drawn small, then "Tazkir".
  */
 private fun DrawScope.drawWatermark(
     topCentre: Offset,

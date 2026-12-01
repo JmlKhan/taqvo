@@ -35,7 +35,7 @@ private fun DrawScope.unit() = size.minDimension / ICON_SPACE
 
 private fun DrawScope.lineStroke() = Stroke(width = ICON_STROKE * unit(), cap = StrokeCap.Round, join = StrokeJoin.Round)
 
-/** The app icon's mark, the dhal (ذ), in amber. */
+/** The app icon's mark, the calendar, mosque and bell, in amber. */
 @Composable
 fun LogoMark(modifier: Modifier = Modifier) {
     val colors = LocalTaqvoColors.current
