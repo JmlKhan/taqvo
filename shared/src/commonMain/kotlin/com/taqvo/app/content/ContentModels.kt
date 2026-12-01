@@ -2,7 +2,8 @@ package com.taqvo.app.content
 
 /**
  * The languages content.db carries a translation in (feed content spec §2). The Arabic is on every
- * item itself and is always shown; these are the second line.
+ * item itself and is always shown; these are the second line. The app reads [UZ_CYRL] only, since
+ * it offers Uzbek in Cyrillic only ([LanguageResolver]); [UZ_LATN] names rows the database still has.
  */
 enum class ContentLang(val tag: String) {
     UZ_LATN("uz-Latn"),

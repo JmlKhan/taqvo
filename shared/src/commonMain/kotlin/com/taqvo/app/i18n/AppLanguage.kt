@@ -10,10 +10,13 @@ import com.taqvo.app.widget.createWidgetKeyValueStore
  * The languages the reader can put the app in, each named in itself. The first is the default:
  * Uzbek in Cyrillic, whatever language the phone is in. The choice is the app's own, kept in
  * Settings; it does not follow the phone, and the phone's per-app language page no longer decides.
+ *
+ * Uzbek is offered in Cyrillic only. Uzbek in Latin was taken out on 1 December 2026; a reader who
+ * had chosen it has "uz" stored, which [of] reads as the default, so they are in Cyrillic from the
+ * next start, notifications and widgets included.
  */
 enum class AppLanguage(val tag: String, val endonym: String) {
     UZBEK_CYRILLIC("uz-Cyrl", "Ўзбекча"),
-    UZBEK_LATIN("uz", "Oʻzbekcha"),
     ENGLISH("en", "English"),
     ARABIC("ar", "العربية"),
     FRENCH("fr", "Français"),
@@ -26,7 +29,7 @@ enum class AppLanguage(val tag: String, val endonym: String) {
     companion object {
         val DEFAULT = UZBEK_CYRILLIC
 
-        /** The stored tag; the default for none or one this build does not know. */
+        /** The stored tag; the default for none or one this build does not offer, such as Uzbek in Latin's "uz". */
         fun of(tag: String?): AppLanguage = entries.firstOrNull { it.tag.equals(tag, ignoreCase = true) } ?: DEFAULT
     }
 }

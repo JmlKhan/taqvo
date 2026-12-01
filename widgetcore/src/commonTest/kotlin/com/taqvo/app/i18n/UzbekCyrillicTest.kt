@@ -18,6 +18,13 @@ class UzbekCyrillicTest {
     }
 
     @Test
+    fun yBeforeTheLetterOʻIsЙNotЁ() {
+        assertEquals("Иймон йўлингиз ҳақида", cyr("Iymon yo‘lingiz haqida"))
+        assertEquals("Йўқ", cyr("Yo‘q"))
+        assertEquals("йўналиш", cyr("yoʻnalish"))
+    }
+
+    @Test
     fun theTutuqBecomesAHardSignAndEOpensAWordAsE() {
         assertEquals("Қуръон", cyr("Qur’on"))
         assertEquals("маъно", cyr("ma’no"))
@@ -38,38 +45,5 @@ class UzbekCyrillicTest {
         assertEquals("КУН ОЯТИ", cyr("KUN OYATI"))
         assertEquals("ШОМ", cyr("SHOM"))
         assertEquals("Чоршанба", cyr("Chorshanba"))
-    }
-
-    private fun lat(cyrillic: String) = UzbekCyrillic.toLatin(cyrillic)
-
-    @Test
-    fun toLatinWritesTheOneCyrillicLetterAsTwo() {
-        assertEquals("Oʻzbekcha", lat("Ўзбекча"))
-        assertEquals("gʻoya", lat("ғоя"))
-        assertEquals("Shom", lat("Шом"))
-        assertEquals("dunyo", lat("дунё"))
-        assertEquals("tayyorlab", lat("тайёрлаб"))
-    }
-
-    @Test
-    fun toLatinWritesEAsYeOnlyAtAWordsStartOrAfterAVowel() {
-        assertEquals("Yer", lat("Ер"))
-        assertEquals("Men", lat("Мен"))
-        assertEquals("poyezd", lat("поезд"))
-        assertEquals("ekran", lat("экран"))
-    }
-
-    @Test
-    fun toLatinTurnsTheHardSignIntoTheTutuqAndTsIntoSOrTs() {
-        assertEquals("Qurʼon", lat("Қуръон"))
-        assertEquals("moʻʼtadil", lat("мўътадил"))
-        assertEquals("konsert", lat("концерт"))
-        assertEquals("militsiya", lat("милиция"))
-    }
-
-    @Test
-    fun toLatinKeepsCapitalsAndLeavesWhatIsNotCyrillic() {
-        assertEquals("SHOM", lat("ШОМ"))
-        assertEquals("«Allohning zikri», 13:28 · ذِكْرِ ٱللَّهِ", lat("«Аллоҳнинг зикри», 13:28 · ذِكْرِ ٱللَّهِ"))
     }
 }

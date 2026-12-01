@@ -95,7 +95,7 @@ private class FeedLook(val format: AyahFormat, val style: FeedTextStyle, val the
 
 @Composable
 private fun rememberFeedLook(container: AppContainer): FeedLook {
-    val format by container.onboardingStore.ayahFormat.collectAsState(AyahFormat.ARABIC_TRANSLATION)
+    val format by container.onboardingStore.ayahFormat.collectAsState(AyahFormat.DEFAULT)
     val style by container.feedPrefsStore.textStyle.collectAsState(FeedTextStyle())
     val themeId by container.feedPrefsStore.themeId.collectAsState(FeedThemes.DEFAULT_ID)
     val watermark by container.feedPrefsStore.watermark.collectAsState(true)

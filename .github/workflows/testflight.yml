@@ -38,7 +38,18 @@ jobs:
           cache: gradle
       - name: Xcode
         run: |
-          echo "DEVELOPER_DIR=$(xcode-select -p)" >> "$GITHUB_ENV"
+          # From April 2027 App Store Connect only accepts builds made with the iOS 27 SDK (Xcode 27
+          # or later, ITMS-90725). Use the newest Xcode 27+ on the runner; until the image has one,
+          # keep its default and warn.
+          newest="$(ls -d /Applications/Xcode_2[7-9]*.app /Applications/Xcode_[3-9][0-9]*.app 2>/dev/null \
+            | grep -vi beta | sort -V | tail -n 1 || true)"
+          if [[ -n $newest ]]; then
+            echo "DEVELOPER_DIR=$newest/Contents/Developer" >> "$GITHUB_ENV"
+            export DEVELOPER_DIR="$newest/Contents/Developer"
+          else
+            echo "::warning::No Xcode 27 or later on this runner; building with $(xcode-select -p). App Store Connect rejects such builds from April 2027."
+            echo "DEVELOPER_DIR=$(xcode-select -p)" >> "$GITHUB_ENV"
+          fi
           xcodebuild -version
       - name: Kotlin/Native toolchain cache
         uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0

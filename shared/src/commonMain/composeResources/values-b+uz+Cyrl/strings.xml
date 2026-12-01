@@ -49,7 +49,7 @@
     </plurals>
     <string name="prayer_exact_alarms_label">АНИҚ СИГНАЛЛАР ЎЧИҚ</string>
     <string name="prayer_exact_alarms_body">Tazkirга “Сигналлар ва эслатмалар” рухсати берилмагунча Android бир соатгача кеч жиринглаши мумкин.</string>
-    <string name="prayer_no_location_title">Жойлашув ҳали ёъқ</string>
+    <string name="prayer_no_location_title">Жойлашув ҳали йўқ</string>
     <string name="prayer_choose_city">Шаҳарни танланг</string>
     <string name="prayer_location_settings">Созламаларда жойлашувни ёқинг</string>
     <string name="prayer_jumuah">Жума</string>
@@ -119,7 +119,7 @@
     <string name="about_stays_body">Жойлашув, созламалар, хатчоплар ва ҳисоблар ундан ҳеч қачон чиқмайди.</string>
     <string name="about_online_title">Интернет нима учун керак</string>
     <string name="about_online_body">Сиз юклаб олишни танлаган қироатлар Tazkirнинг GitHubдаги очиқ омборидан келади. iPhoneда носозлик ҳисоботлари Google Firebaseга юборилади.</string>
-    <string name="about_nothing_title">Ҳисоб ёъқ, аналитика ёъқ</string>
+    <string name="about_nothing_title">Ҳисоб йўқ, аналитика йўқ</string>
     <string name="about_nothing_body">Рўйхатдан ўтиш шарт эмас.</string>
     <string name="about_privacy_policy">Махфийлик сиёсати</string>
     <string name="about_source">Манба коди</string>
@@ -177,7 +177,7 @@
     <string name="about_open_source_label">ОЧИҚ КОД</string>
     <string name="about_help_label">ЁРДАМ</string>
     <string name="crash_sheet_title">Tazkir кутилмаганда ёпилди</string>
-    <string name="crash_sheet_body">Телефонингизда техник ҳисобот сақланди. Уни жмлкҳон17@гмаил.com манзилига юбориш муаммони тузатишга ёрдам беради. Унда илова версияси, телефонингиз модели ва хато бор, бошқа ҳеч нарса ёъқ.</string>
+    <string name="crash_sheet_body">Телефонингизда техник ҳисобот сақланди. Уни жмлкҳон17@гмаил.com манзилига юбориш муаммони тузатишга ёрдам беради. Унда илова версияси, телефонингиз модели ва хато бор, бошқа ҳеч нарса йўқ.</string>
     <string name="crash_send">Ҳисоботни юбориш</string>
     <string name="crash_not_now">Ҳозир эмас</string>
     <string name="crash_mail_no_report">Бу телефонда носозлик ҳисоботи сақланмаган.</string>
@@ -325,7 +325,7 @@
     <string name="hijri_day_after">Бир кун кейин</string>
     <string name="hijri_method_note">Бу ҳисоб-китобга асосланган тақвим, ҳилолни кўришга эмас. У Уммул-Қуро ва маҳаллий ҳилол кузатувидан бир кунга фарқ қилиши мумкин; жамоангизга мослаш учун тузатишдан фойдаланинг.</string>
     <string name="prayer_times_show_sunrise">Қуёш чиқишини кўрсатиш</string>
-    <string name="adjustments_none">Ёъқ</string>
+    <string name="adjustments_none">Йўқ</string>
     <string name="adjustments_one">1 та намоз</string>
     <string name="adjustments_many">%1$s та намоз</string>
     <string name="method_muslim_world_league">Мусулмон олами лигаси</string>
@@ -395,7 +395,7 @@
     <string name="about_stop_eating">Бугун саҳарликни %1$s гача тўхтатинг.</string>
     <string name="attribution_intro">Tazkir бошқалар беғараз берган меҳнат устига қурилган. Уларнинг литсензиялари муаллифликни кўрсатишни талаб қилади, ва бу барибир уларнинг ҳаққи.</string>
     <string name="credit_calculation">Намоз вақтларини ҳисоблаш</string>
-    <string name="credit_calculation_detail">Tazkirнинг ўз двигатели. Қибла ёъналиши Батоул Аппсънинг Адҳан кутубхонасидан фойдаланади, МИТ литсензияси.</string>
+    <string name="credit_calculation_detail">Tazkirнинг ўз двигатели. Қибла йўналиши Батоул Аппсънинг Адҳан кутубхонасидан фойдаланади, МИТ литсензияси.</string>
     <string name="credit_cities">Шаҳарлар базаси</string>
     <string name="credit_cities_detail">ГеоНамес cities15000, CC BY 4.0.</string>
     <string name="credit_typeface">Manrope шрифти</string>
@@ -479,8 +479,8 @@
     <string name="timetable_eighteen_degrees">18° жадвали</string>
     <string name="timetable_chicago_eighteen">Чикаго 18° жадвали</string>
     <string name="timetable_rabita">Рабита Хелсинки</string>
-    <string name="qibla_no_sensor_title">Компас сенсори ёъқ</string>
-    <string name="qibla_no_sensor_body">Бу қурилмада магнитометр ёъқ. Қуйидаги ёъналиш билан бирга оддий компасдан фойдаланинг.</string>
+    <string name="qibla_no_sensor_title">Компас сенсори йўқ</string>
+    <string name="qibla_no_sensor_body">Бу қурилмада магнитометр йўқ. Қуйидаги йўналиш билан бирга оддий компасдан фойдаланинг.</string>
     <string name="appearance_widget_background_label">ВИДЖЕТ ФОНИ</string>
     <string name="appearance_widget_add">Бош экранга қўшиш</string>
     <string name="widget_background_follow_theme">Тизим</string>
@@ -499,8 +499,8 @@
     <string name="qibla_interference_title">Магнит халақит</string>
     <string name="qibla_interference_help">Металл, магнитлар, ғилофлар ва симлардан узоқлашинг. Яқинда кучлироқ нарса бўлса, компас Ернинг майдонини ўқий олмайди.</string>
     <string name="qibla_best_effort_title">Компас мавжуд эмас</string>
-    <string name="qibla_best_effort_calibration">Бу телефоннинг компасини созлаб бўлмади. Кўрсатилган ёъналиш ва масофа тўғри. Улардан алоҳида компас билан фойдаланинг.</string>
-    <string name="qibla_best_effort_interference">Бу ердаги магнит халақит бу телефоннинг компаси учун жуда кучли. Кўрсатилган ёъналиш ва масофа тўғри. Улардан алоҳида компас билан фойдаланинг.</string>
+    <string name="qibla_best_effort_calibration">Бу телефоннинг компасини созлаб бўлмади. Кўрсатилган йўналиш ва масофа тўғри. Улардан алоҳида компас билан фойдаланинг.</string>
+    <string name="qibla_best_effort_interference">Бу ердаги магнит халақит бу телефоннинг компаси учун жуда кучли. Кўрсатилган йўналиш ва масофа тўғри. Улардан алоҳида компас билан фойдаланинг.</string>
     <string name="qibla_distance">Макка · %1$s км узоқликда</string>
     <string name="qibla_bearing">%1$s°</string>
     <string name="qibla_cardinal_north">Ш</string>
@@ -547,7 +547,7 @@
     <string name="quran_section_ayahs">Оятлар · %1$s</string>
     <string name="quran_search_empty">Мос оят топилмади</string>
     <string name="quran_tab_bookmarks">Хатчоплар</string>
-    <string name="quran_bookmarks_empty">Ҳали хатчоплар ёъқ. Оятни очинг ва хатчоп белгисини босинг.</string>
+    <string name="quran_bookmarks_empty">Ҳали хатчоплар йўқ. Оятни очинг ва хатчоп белгисини босинг.</string>
     <string name="quran_remove_bookmark">Хатчопни олиб ташлаш</string>
     <string name="quran_ayah_n">%1$s-оят</string>
     <string name="quran_action_bookmark">Хатчоп</string>
@@ -572,7 +572,7 @@
     <string name="dhikr_meaning_alhamdulillah">Барча ҳамд Аллоҳгадир</string>
     <string name="dhikr_meaning_allahu_akbar">Аллоҳ буюкдир</string>
     <string name="dhikr_meaning_astaghfirullah">Аллоҳдан мағфират сўрайман</string>
-    <string name="dhikr_meaning_la_ilaha_illallah">Аллоҳдан ўзга илоҳ ёъқ</string>
+    <string name="dhikr_meaning_la_ilaha_illallah">Аллоҳдан ўзга илоҳ йўқ</string>
     <string name="dhikr_meaning_subhanallahi_wa_bihamdihi">Аллоҳ покдир ва Унга ҳамд бўлсин</string>
     <string name="tasbeeh_preset_after_prayer">Намоздан кейин</string>
     <string name="tasbeeh_preset_subhanallah">Субҳаналлоҳ</string>
@@ -607,7 +607,7 @@
     <string name="recitation_cancel">Бекор қилиш</string>
     <string name="recitation_retry">Қайта уриниш</string>
     <string name="recitation_back_to_ayah">%1$s-оятга қайтиш</string>
-    <string name="recitation_fail_no_network">Ҳозир уланиш ёъқ.</string>
+    <string name="recitation_fail_no_network">Ҳозир уланиш йўқ.</string>
     <string name="recitation_fail_needs_wifi">Фақат Wi-Fi орқали юклаб олиш белгиланган.</string>
     <string name="recitation_fail_no_space">Бу телефонда жой етарли эмас.</string>
     <string name="recitation_fail_server">Юклаб олиш тугамади. Уни қайта бошлаш мумкин.</string>
@@ -649,7 +649,7 @@
     <string name="recitation_downloads_delete">Ўчириш</string>
     <string name="recitation_downloads_delete_all">Бу қорининг ҳаммасини ўчириш</string>
     <string name="recitation_downloads_confirm">%1$s ўчирилсинми?</string>
-    <string name="recitation_downloads_empty">Бу қоридан телефонда ҳеч нарса ёъқ.</string>
+    <string name="recitation_downloads_empty">Бу қоридан телефонда ҳеч нарса йўқ.</string>
     <string name="recitation_gigabytes">%1$s GB</string>
     <string name="credit_recitations">Қироатлар</string>
     <string name="credit_recitations_detail">Islamic Network (алқуран.cloud) оятма-оят қироатлари, қорилар уларга эълон қилинган битрейтларда бепул, нотижорат қайта тарқатиш учун литсензия берган. Ўша битрейтларда ўзгаришсиз кўчирилган.</string>
@@ -718,7 +718,7 @@
     <string name="notifications_iqama_off">Ўчиқ</string>
     <string name="notifications_section_sound">ОВОЗ</string>
     <string name="notifications_section_iqama">ИҚОМАТ ЭСЛАТМАСИ</string>
-    <string name="notifications_iqama_not_friday">Жума куни иқомат эслатмаси ёъқ: аввал хутба бўлади.</string>
+    <string name="notifications_iqama_not_friday">Жума куни иқомат эслатмаси йўқ: аввал хутба бўлади.</string>
     <string name="notifications_voluntary_label">НАФЛ</string>
     <string name="settings_wallpapers">Фон расмлари</string>
     <string name="wallpapers_words_label">МАТН</string>
@@ -742,7 +742,7 @@
     <string name="wallpapers_done_set">Фон расми ўрнатилди.</string>
     <string name="wallpapers_done_saved">Расмларга сақланди.</string>
     <string name="wallpapers_refused_android">Бу телефон иловаларга фон расмини ўзгартиришга рухсат бермайди.</string>
-    <string name="wallpapers_refused_ios">Tazkirга расм қўшишга рухсат ёъқ. Уни Сеттингс › Tazkir › Пҳотос бўлимида ёқинг.</string>
+    <string name="wallpapers_refused_ios">Tazkirга расм қўшишга рухсат йўқ. Уни Сеттингс › Tazkir › Пҳотос бўлимида ёқинг.</string>
     <string name="wallpapers_failed">Фон расмини сақлаб бўлмади. Қайтадан уриниб кўринг.</string>
     <string name="wallpapers_dua_reference">Ҳиснул-муслим %1$s</string>
     <string name="wallpapers_a11y_preview">Фон расми кўриниши: %1$s</string>
@@ -769,7 +769,7 @@
     <string name="onb_content_patience">Сабр ҳақида оятлар</string>
     <string name="onb_content_reflection">Тафаккурга чорловчи оятлар</string>
     <string name="onb_content_mix">Ҳаммасидан аралаш</string>
-    <string name="onb_journey_title">Иймон ёълингиз ҳақида</string>
+    <string name="onb_journey_title">Иймон йўлингиз ҳақида</string>
     <string name="onb_journey_body">Жавобларингиз иловани айнан сизга мослаштиришга ёрдам беради.</string>
     <string name="onb_streak_title">Ҳар куни оз-оздан, Аллоҳга яқинроқ</string>
     <string name="onb_streak_caption">Ҳар бир серия 1-кундан бошланади</string>
@@ -897,10 +897,10 @@
     <string name="feed_saved">Сақланди</string>
     <string name="feed_collection_delete">Тўпламни ўчириш</string>
     <string name="feed_collection_rename">Тўплам номини ўзгартириш</string>
-    <string name="feed_collections_empty">Ҳали тўпламлар ёъқ. Оятни улашиш менюсидан тўпламга қўшинг.</string>
+    <string name="feed_collections_empty">Ҳали тўпламлар йўқ. Оятни улашиш менюсидан тўпламга қўшинг.</string>
     <string name="feed_collection_empty">Бу тўплам бўш.</string>
     <string name="feed_collections_title">Тўпламлар</string>
-    <string name="feed_favorites_empty">Ҳали севимли оятлар ёъқ. Ёққан оятни ♡ билан сақланг.</string>
+    <string name="feed_favorites_empty">Ҳали севимли оятлар йўқ. Ёққан оятни ♡ билан сақланг.</string>
     <string name="feed_favorites_title">Севимлилар</string>
     <string name="feed_sources_title">ТАСМА МАНБАЛАРИ</string>
     <string name="feed_sources_fonts">Tasma Amiri Quran, Lora ва Nunito шрифтларида, СИЛ Опен Фонт Licence асосида.</string>

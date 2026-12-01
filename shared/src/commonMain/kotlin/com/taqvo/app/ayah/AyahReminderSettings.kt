@@ -45,7 +45,17 @@ data class AyahReminderSettings(
 }
 
 /** How an ayah is shown on widgets and in reminders (onboarding screen 17). */
-enum class AyahFormat { TRANSLATION, ARABIC_TRANSLATION, ARABIC }
+enum class AyahFormat {
+    TRANSLATION,
+    ARABIC_TRANSLATION,
+    ARABIC,
+    ;
+
+    companion object {
+        /** Until the reader picks one: the translation alone, the option onboarding recommends. */
+        val DEFAULT = TRANSLATION
+    }
+}
 
 /**
  * The reading settings the ayah widget is written with under [format]: Arabic only is the

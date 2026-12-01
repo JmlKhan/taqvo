@@ -1,7 +1,8 @@
 package com.taqvo.app.i18n
 
 /**
- * The nine interface languages (eight, Uzbek in two scripts) the interface is written in, and the two facts that follow from the
+ * The languages the interface is written in (Uzbek in Cyrillic, and Uzbek in Latin as the copy the
+ * Cyrillic is made from), and the two facts that follow from the
  * language alone: which way the layout runs, and whether the script is Latin — which decides the
  * typeface (Manrope has Latin glyphs only) and whether letter-spacing is applied at all.
  *
@@ -18,7 +19,12 @@ enum class UiLanguage(val code: String, val rtl: Boolean, val latinScript: Boole
     INDONESIAN("id", rtl = false, latinScript = true),
     URDU("ur", rtl = true, latinScript = false),
     BENGALI("bn", rtl = false, latinScript = false),
-    /** Uzbek in the Latin script, the official one; written with ‘ for the letters oʻ and gʻ, which Manrope carries. */
+    /**
+     * Uzbek in the Latin script; written with ‘ for the letters oʻ and gʻ, which Manrope carries.
+     * Not a language the reader can choose since 1 December 2026 (the app offers Uzbek in Cyrillic
+     * only), but every Uzbek word is still written here first and made Cyrillic by [UzbekCyrillic],
+     * and a bare "uz" (a phone in Uzbek, before the app has applied its own language) lands here.
+     */
     UZBEK("uz", rtl = false, latinScript = true),
     /**
      * Uzbek in Cyrillic, the app's default. Its words are the Latin ones run through

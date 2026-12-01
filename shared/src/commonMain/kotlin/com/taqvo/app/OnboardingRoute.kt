@@ -75,7 +75,7 @@ internal fun OnboardingRoute(
     // widget guide, the exact-alarm step) from answers that have not been read yet.
     val storedAnswers by store.answers.collectAsState(null)
     val storedReminders by store.ayahReminders.collectAsState(null)
-    val ayahFormat by store.ayahFormat.collectAsState(AyahFormat.ARABIC_TRANSLATION)
+    val ayahFormat by store.ayahFormat.collectAsState(AyahFormat.DEFAULT)
     val style by store.wallpaperStyle.collectAsState(WallpaperStyle.NIGHT)
     val themeId by container.feedPrefsStore.themeId.collectAsState(FeedThemes.DEFAULT_ID)
 

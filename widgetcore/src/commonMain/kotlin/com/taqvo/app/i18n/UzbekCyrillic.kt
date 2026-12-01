@@ -91,7 +91,9 @@ object UzbekCyrillic {
                 lc == 'c' && lnext == 'h' -> put("ч", 2)
                 lc == 'y' && lnext == 'a' -> put("я", 2)
                 lc == 'y' && lnext == 'u' -> put("ю", 2)
-                lc == 'y' && lnext == 'o' -> put("ё", 2)
+                // "yo‘" is й + ў, not ё + ъ: the o belongs to the letter oʻ ("yo‘q", "yo‘l").
+                lc == 'y' && lnext == 'o' && !w.getOrNull(i + 2).let { it != null && isApostrophe(it) && it != '’' && it != 'ʼ' } ->
+                    put("ё", 2)
                 lc == 'y' && lnext == 'e' -> put("е", 2)
                 lc == 'e' && i == 0 -> put("э")
                 (c == '’' || c == 'ʼ' || c == '\'' || c == '‘' || c == 'ʻ' || c == '`') -> { sb.append('ъ'); i++ }
@@ -108,55 +110,5 @@ object UzbekCyrillic {
         'a' to "а", 'b' to "б", 'd' to "д", 'e' to "е", 'f' to "ф", 'g' to "г", 'h' to "ҳ", 'i' to "и",
         'j' to "ж", 'k' to "к", 'l' to "л", 'm' to "м", 'n' to "н", 'o' to "о", 'p' to "п", 'q' to "қ",
         'r' to "р", 's' to "с", 't' to "т", 'u' to "у", 'v' to "в", 'x' to "х", 'y' to "й", 'z' to "з",
-    )
-
-    /**
-     * The other way, for text the app holds only in Cyrillic (the bundled `uz.sodik` translation)
-     * when the interface is in Latin. The same table read backwards, with its two context rules:
-     * `е` is `ye` where it opens a word or follows a vowel or a sign, and `ц` is `ts` after a vowel
-     * and `s` elsewhere; `ъ` is the tutuq belgisi `ʼ`, `ь` is dropped, and `ў`/`ғ` take the
-     * turned comma `ʻ` as the app's own Latin copy does. Anything not Cyrillic — Arabic, digits,
-     * punctuation, Latin — is copied as it is. These rules reproduce all 257 of content.db's
-     * `uz-Latn` texts from its `uz-Cyrl` ones.
-     */
-    fun toLatin(text: String): String {
-        val out = StringBuilder(text.length + text.length / 8)
-        for (i in text.indices) {
-            val c = text[i]
-            val lc = c.lowercaseChar()
-            val prev = text.getOrNull(i - 1)
-            val prevCyrillic = prev != null && isCyrillic(prev)
-            val lprev = prev?.lowercaseChar()
-            val latin = when (lc) {
-                'е' -> if (!prevCyrillic || lprev in CYRILLIC_VOWELS || lprev == 'ъ' || lprev == 'ь') "ye" else "e"
-                'ц' -> if (prevCyrillic && lprev in CYRILLIC_VOWELS) "ts" else "s"
-                else -> TO_LATIN[lc]
-            }
-            when {
-                latin == null -> out.append(c)
-                c == lc || latin.isEmpty() -> out.append(latin)
-                else -> {
-                    // A capital beside another capital is a word in capitals: "ШОМ" is SHOM, not ShOM.
-                    val next = text.getOrNull(i + 1)
-                    val nextLower = next != null && isCyrillic(next) && next.isLowerCase()
-                    val shout = (next != null && isCyrillic(next) && next.isUpperCase()) ||
-                        (!nextLower && prevCyrillic && prev?.isUpperCase() == true)
-                    out.append(if (shout) latin.uppercase() else latin.replaceFirstChar { it.uppercaseChar() })
-                }
-            }
-        }
-        return out.toString()
-    }
-
-    private fun isCyrillic(c: Char) = c.lowercaseChar().let { it in TO_LATIN || it == 'е' || it == 'ц' }
-
-    private val CYRILLIC_VOWELS = setOf('а', 'е', 'ё', 'и', 'о', 'у', 'ў', 'э', 'ю', 'я', 'ы')
-
-    private val TO_LATIN = mapOf(
-        'а' to "a", 'б' to "b", 'в' to "v", 'г' to "g", 'д' to "d", 'ж' to "j", 'з' to "z", 'и' to "i",
-        'й' to "y", 'к' to "k", 'л' to "l", 'м' to "m", 'н' to "n", 'о' to "o", 'п' to "p", 'р' to "r",
-        'с' to "s", 'т' to "t", 'у' to "u", 'ф' to "f", 'х' to "x", 'ч' to "ch", 'ш' to "sh", 'щ' to "sh",
-        'ы' to "i", 'э' to "e", 'ю' to "yu", 'я' to "ya", 'ё' to "yo", 'ў' to "oʻ", 'қ' to "q", 'ғ' to "gʻ",
-        'ҳ' to "h", 'ъ' to "ʼ", 'ь' to "",
     )
 }

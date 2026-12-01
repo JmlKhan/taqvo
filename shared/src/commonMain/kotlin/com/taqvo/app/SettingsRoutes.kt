@@ -754,7 +754,7 @@ internal fun DailyAyahsRoute(
 ) {
     val store = container.onboardingStore
     val reminders by store.ayahReminders.collectAsState(AyahReminderSettings())
-    val ayahFormat by store.ayahFormat.collectAsState(AyahFormat.ARABIC_TRANSLATION)
+    val ayahFormat by store.ayahFormat.collectAsState(AyahFormat.DEFAULT)
     fun save(settings: AyahReminderSettings) {
         scope.launch {
             store.setAyahReminders(settings)

@@ -51,7 +51,7 @@ class OnboardingStore(private val store: DataStore<Preferences>) {
 
     val ayahFormat: Flow<AyahFormat> = store.data.map { prefs ->
         prefs[AYAH_FORMAT]?.let { name -> AyahFormat.entries.firstOrNull { it.name == name } }
-            ?: AyahFormat.ARABIC_TRANSLATION
+            ?: AyahFormat.DEFAULT
     }
 
     /** The wallpaper look chosen on screen 11; Night until one is chosen. */

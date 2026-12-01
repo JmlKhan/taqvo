@@ -73,7 +73,8 @@ def word(w):
             put("я", 2)
         elif lc == "y" and lnext == "u":
             put("ю", 2)
-        elif lc == "y" and lnext == "o":
+        # "yo‘" is й + ў, not ё + ъ: the o belongs to the letter oʻ ("yo‘q", "yo‘l").
+        elif lc == "y" and lnext == "o" and not (i + 2 < len(w) and w[i + 2] in APOS and w[i + 2] not in TUTUQ):
             put("ё", 2)
         elif lc == "y" and lnext == "e":
             put("е", 2)

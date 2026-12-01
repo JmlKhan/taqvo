@@ -13,6 +13,13 @@ class AppLanguageTest {
     }
 
     @Test
+    fun uzbekIsOfferedInCyrillicOnlyAndAStoredLatinChoiceReadsAsCyrillic() {
+        assertEquals(listOf(AppLanguage.UZBEK_CYRILLIC), AppLanguage.entries.filter { it.tag.startsWith("uz") })
+        // "uz" is what a reader who chose Uzbek in Latin has stored from a build that offered it.
+        assertEquals(AppLanguage.UZBEK_CYRILLIC, AppLanguage.of("uz"))
+    }
+
+    @Test
     fun everyLanguageRoundTripsThroughItsTag() {
         for (language in AppLanguage.entries) assertEquals(language, AppLanguage.of(language.tag))
     }

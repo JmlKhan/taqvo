@@ -46,7 +46,9 @@ android {
     // The app is written in seven languages; the other seventy-odd locales in the APK were
     // AndroidX's own strings. Android's resource system still spells Indonesian "in". The bundle
     // keeps every language on every phone because the app can be switched to any of them on any
-    // phone (locales_config.xml) and the widget labels must follow.
+    // phone and the widget labels must follow. "uz" stays although the app offers Uzbek in
+    // Cyrillic only: its Latin strings are what the Cyrillic widget labels are made from
+    // (widgetString in TaqvoAyahGlanceWidget.kt).
     androidResources {
         localeFilters += listOf("en", "ar", "fr", "tr", "in", "ur", "bn", "uz")
     }

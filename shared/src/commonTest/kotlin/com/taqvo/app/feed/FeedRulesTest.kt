@@ -12,13 +12,8 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class LanguageResolverTest {
-    @Test fun theTwoUzbekScriptsResolveToThemselves() {
-        assertEquals(ContentLang.UZ_CYRL, LanguageResolver.forApp(AppLanguage.UZBEK_CYRILLIC))
-        assertEquals(ContentLang.UZ_LATN, LanguageResolver.forApp(AppLanguage.UZBEK_LATIN))
-    }
-
-    @Test fun everyOtherAppLanguageReadsUzbekCyrillic() {
-        AppLanguage.entries.filter { it != AppLanguage.UZBEK_CYRILLIC && it != AppLanguage.UZBEK_LATIN }.forEach {
+    @Test fun everyAppLanguageReadsUzbekCyrillic() {
+        AppLanguage.entries.forEach {
             assertEquals(ContentLang.UZ_CYRL, LanguageResolver.forApp(it), it.name)
         }
     }
