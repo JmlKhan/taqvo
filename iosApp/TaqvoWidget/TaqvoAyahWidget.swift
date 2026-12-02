@@ -91,6 +91,9 @@ struct AyahEntry: TimelineEntry {
     /// Today's ayah, or nil before the app has ever written the pool mirror — the placeholder card.
     let entry: AyahPoolEntry?
     let showTranslation: Bool
+    /// `AyahPoolMirror.showArabic`: false under the "translation only" format, the feed's default,
+    /// where the translation is the card's only text.
+    let showArabic: Bool
     let translationRtl: Bool
     /// The *UI's* direction, from the mirror's own `languageTag` (spec §2's "Arabic UI" rule).
     /// Independent of `translationRtl`: an Arabic UI reading an English translation still sets
@@ -109,14 +112,16 @@ struct AyahEntry: TimelineEntry {
 }
 
 struct AyahTimelineProvider: TimelineProvider {
-    /// Today plus the next six local midnights (spec §7). Seven entries is a week of correct
-    /// cards without a single extension wake-up; `.atEnd` picks it up from there, and any change
-    /// to the pool (translation, language) ends in `reloadAllTimelines()` anyway.
-    private static let futureDays = 6
+    /// Now plus every turn of the card over the next three days: each daily ayah reminder's time
+    /// (`AyahSlots`), so the card shows the ayah the latest reminder carried. Up to sixty entries
+    /// at twenty reminders a day, three days of correct cards without an extension wake-up;
+    /// `.atEnd` picks it up from there, and any change to the pool (format, themes, reminder
+    /// times, language) ends in `reloadAllTimelines()` anyway.
+    private static let futureDays = 3
 
     func placeholder(in context: Context) -> AyahEntry {
         AyahEntry(
-            date: Date(), entry: nil, showTranslation: false, translationRtl: false,
+            date: Date(), entry: nil, showTranslation: false, showArabic: true, translationRtl: false,
             arabicUi: false, languageTag: "", arabicIndicDigits: false, background: .followTheme
         )
     }
@@ -137,22 +142,22 @@ struct AyahTimelineProvider: TimelineProvider {
         completion(Timeline(entries: Self.entries(from: Date()), policy: .atEnd))
     }
 
-    /// One entry for `start` and one for each of the next six local midnights, each carrying the
-    /// ayah `AyahRotation` picks for *that entry's own calendar date* (spec §5).
+    /// One entry for `start` and one for each turn after it, each carrying the ayah `AyahSlots`
+    /// picks for *that entry's own* local date and minute: the same one the reminder at that
+    /// time carries.
     static func entries(from start: Date) -> [AyahEntry] {
         let store = KeyValueStore_iosKt.createWidgetKeyValueStore()
         let mirror = AyahPoolMirror.companion.read(store: store)
-        // A mirror written before its seed (an interrupted first write) rotates from 0 rather than
-        // failing; the next successful write puts the install's real seed in place.
-        let seed = AyahPoolMirror.companion.seed(store: store)?.int64Value ?? 0
         let background = TaqvoMirror.background()
         let tag = mirror?.languageTag ?? ""
+        let slots = (mirror?.slotMinutes ?? []).map { $0.intValue }
 
-        return dates(from: start).map { date in
+        return dates(from: start, slotMinutes: slots).map { date in
             AyahEntry(
                 date: date,
-                entry: mirror?.entryFor(epochDay: epochDay(of: date), seed: seed),
+                entry: mirror?.entryAt(epochDay: epochDay(of: date), minuteOfDay: minuteOfDay(of: date)),
                 showTranslation: mirror?.showsTranslation ?? false,
+                showArabic: mirror?.showArabic ?? true,
                 translationRtl: mirror?.translationRtl ?? false,
                 // Arabic and Urdu: the surah name stands alone in the footer, as in the app.
                 arabicUi: UiLanguage.companion.of(tag: tag).arabicScript,
@@ -177,18 +182,32 @@ struct AyahTimelineProvider: TimelineProvider {
         return cal
     }
 
-    /// `start`, then each following local midnight. Built by adding a day to a *start of day* and
-    /// re-normalising, so a DST transition still lands on the day boundary the phone shows.
-    private static func dates(from start: Date) -> [Date] {
+    /// `start`, then each later turn: every one of `slotMinutes` (minutes after local midnight) on
+    /// today and the next `futureDays` days, or each local midnight when there are none. Built from
+    /// each day's *start of day* and re-normalised, so a DST transition still lands where the
+    /// phone's clock shows it.
+    private static func dates(from start: Date, slotMinutes: [Int]) -> [Date] {
         let calendar = rotationCalendar
+        let minutes = slotMinutes.isEmpty ? [0] : slotMinutes
         var dates = [start]
         var day = calendar.startOfDay(for: start)
-        for _ in 0..<futureDays {
+        for _ in 0...futureDays {
+            for minute in minutes {
+                guard let turn = calendar.date(
+                    bySettingHour: minute / 60, minute: minute % 60, second: 0, of: day
+                ), turn > start else { continue }
+                dates.append(turn)
+            }
             guard let next = calendar.date(byAdding: .day, value: 1, to: day) else { break }
             day = calendar.startOfDay(for: next)
-            dates.append(day)
         }
         return dates
+    }
+
+    /// The device's local minute of the day for `date`, the `AyahSlots` turn it falls in.
+    private static func minuteOfDay(of date: Date) -> Int32 {
+        let c = rotationCalendar.dateComponents([.hour, .minute], from: date)
+        return Int32((c.hour ?? 0) * 60 + (c.minute ?? 0))
     }
 
     /// The device's *local* calendar date for `date`, as the days-since-epoch number `AyahRotation`
@@ -221,7 +240,7 @@ struct AyahTimelineProvider: TimelineProvider {
                 : "Those who have believed and whose hearts are assured by the remembrance of Allah. Unquestionably, by the remembrance of Allah hearts are assured."
         )
         return AyahEntry(
-            date: Date(), entry: entry, showTranslation: true, translationRtl: arabic,
+            date: Date(), entry: entry, showTranslation: true, showArabic: true, translationRtl: arabic,
             arabicUi: arabicScript, languageTag: tag,
             // The gallery sample has no mirror to read, so this is the one place the tag rule
             // still answers the question (see `WidgetDigits.defaultsToArabicIndic`).
@@ -267,6 +286,12 @@ struct TaqvoAyahWidgetView: View {
         entry.showTranslation && !(entry.entry?.translation.isEmpty ?? true)
     }
 
+    /// True when this card draws the Arabic: as the format asks, or whenever there is no
+    /// translation to stand in for it.
+    private var drawsArabic: Bool {
+        entry.showArabic || !showsTranslation
+    }
+
     // Spec §2 metrics.
     /// Large with the translation off goes to 32 pt, the same move Android's renderer makes when
     /// it lifts its auto-fit ceiling for a translation-less card (N1/N2, S23 round). Android's
@@ -277,8 +302,15 @@ struct TaqvoAyahWidgetView: View {
         if compact { return 19 }
         return showsTranslation ? 26 : 32
     }
-    private var translationSize: CGFloat { compact ? 13 : 14 }
-    private var translationLineLimit: Int { compact ? 3 : 8 }
+    /// Alone on the card, the translation takes the Arabic's place and grows to match.
+    private var translationSize: CGFloat {
+        if drawsArabic { return compact ? 13 : 14 }
+        return compact ? 17 : 22
+    }
+    private var translationLineLimit: Int {
+        if drawsArabic { return compact ? 3 : 8 }
+        return compact ? 5 : 12
+    }
     /// The Arabic name's size: 16 pt normally, 15 pt under an Arabic UI, 14 pt in a compact footer.
     private var footerArabicSize: CGFloat { compact ? 14 : (entry.arabicUi ? 15 : 16) }
 
@@ -314,7 +346,9 @@ struct TaqvoAyahWidgetView: View {
         VStack(spacing: 0) {
             Spacer(minLength: 0)
             VStack(spacing: 8) {
-                arabicText(ayah)
+                if drawsArabic {
+                    arabicText(ayah)
+                }
                 if showsTranslation {
                     translationText(ayah)
                 }
@@ -359,13 +393,14 @@ struct TaqvoAyahWidgetView: View {
     private func translationText(_ ayah: AyahPoolEntry) -> some View {
         Text(ayah.translation)
             .font(.system(size: translationSize))
-            .foregroundColor(textColor.opacity(Self.secondaryAlpha))
+            // Beside the Arabic it is the quieter text; alone, it is the card's text, in full ink.
+            .foregroundColor(drawsArabic ? textColor.opacity(Self.secondaryAlpha) : textColor)
             // Spec §2's 1.45x line height; the system face's own is about 1.2x, so the balance is
             // added here rather than replacing it (SwiftUI has no absolute line-height knob).
             .lineSpacing(translationSize * 0.25)
             .multilineTextAlignment(.leading)
             .lineLimit(translationLineLimit)
-            .minimumScaleFactor(0.8)
+            .minimumScaleFactor(drawsArabic ? 0.8 : 0.6)
             .frame(maxWidth: .infinity, alignment: .leading)
             .environment(\.layoutDirection, entry.translationRtl ? .rightToLeft : .leftToRight)
     }

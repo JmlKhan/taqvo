@@ -47,6 +47,25 @@ class AyahMidnightTest {
     }
 
     @Test
+    fun `the ayah card turns at the next reminder slot, then tomorrow's first`() {
+        // 2026-06-11 in London (BST); slots at 09:00 and 22:00.
+        val midnight = 1_781_132_400_000L
+        val nine = 1_781_164_800_000L
+        val ten = 1_781_211_600_000L
+        val slots = listOf(9 * 60, 22 * 60)
+        assertEquals(nine, AyahMidnight.nextSlot(midnight, london, slots))
+        // An instant exactly on a slot arms the next one, not itself.
+        assertEquals(ten, AyahMidnight.nextSlot(nine, london, slots))
+        assertEquals(nine + 24L * 60L * 60L * 1000L, AyahMidnight.nextSlot(ten, london, slots))
+    }
+
+    @Test
+    fun `with no slots the ayah card turns at midnight`() {
+        val midnight = 1_781_132_400_000L
+        assertEquals(AyahMidnight.nextMidnight(midnight, london), AyahMidnight.nextSlot(midnight, london, emptyList()))
+    }
+
+    @Test
     fun `a zone whose midnight does not exist gets the first instant that does`() {
         // America/Santiago starts summer time at 24:00 on 2026-09-05, so 2026-09-06 00:00 is never
         // on the clock there. The alarm must land on 01:00 -03 rather than an hour into the 5th.

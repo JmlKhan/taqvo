@@ -19,15 +19,12 @@ import androidx.glance.appwidget.SizeMode
 import androidx.glance.appwidget.provideContent
 import androidx.glance.layout.ContentScale
 import androidx.glance.layout.fillMaxSize
-import kotlinx.coroutines.flow.first
 import com.taqvo.app.MainActivity
 import com.taqvo.app.R
 import com.taqvo.app.di.appContainer
 import com.taqvo.app.i18n.createPlatformFormat
 import com.taqvo.app.domain.WidgetBackground
-import com.taqvo.app.quran.ReadingSettings
-import com.taqvo.app.ayah.forAyahFormat
-import java.time.LocalDate
+import java.time.LocalDateTime
 import java.util.Locale
 import com.taqvo.app.i18n.UiLanguage
 import com.taqvo.app.i18n.UzbekCyrillic
@@ -52,7 +49,7 @@ class TaqvoAyahGlanceWidget : GlanceAppWidget() {
         // Out here because it is the one thing the content lambda cannot do: it may open the
         // Quran database to write the mirror (spec §4), which is suspending work, and
         // `provideContent`'s lambda is not.
-        ensureMirror(context)
+        ensureMirror()
         // Everything the card actually draws from is read *inside* the lambda, keyed on
         // `WidgetRedraw.ayahRevision`. The whole render used to be resolved out here, on the
         // assumption that a redraw restarts `provideGlance` — it does not (that is D1: Glance
@@ -71,6 +68,8 @@ internal class AyahWidgetRender(
     val entry: AyahPoolEntry?,
     val languageTag: String,
     val showTranslation: Boolean,
+    /** False under the "translation only" format, which is what the feed shows by default. */
+    val showArabic: Boolean,
     val translationRtl: Boolean,
     /** The mirror's record of the digit set the app itself draws (D2). */
     val arabicIndicDigits: Boolean,
@@ -124,36 +123,20 @@ private const val EXTRA_OPEN_AYAH = "open_ayah"
  * Writes the pool mirror when there is none, so the first draw has an ayah to show.
  *
  * Spec §4's Android rule: a Glance widget runs in the app's own process, so unlike the iOS
- * extension it can open the Quran database itself. A widget placed before the app was ever opened
- * therefore fills the mirror with the language's default reading settings and draws a real ayah,
- * rather than the placeholder iOS has to show. Best-effort — a database that fails to open leaves
- * [AyahWidgetRender.entry] null and the card empty until the app runs.
+ * extension it can open the databases itself. A widget placed before the app was ever opened
+ * therefore fills the mirror exactly as the app would, from the feed's ayahs and the reader's own
+ * format, themes and reminder times, and draws a real ayah rather than the placeholder iOS has to
+ * show. Best-effort: a database that fails to open leaves [AyahWidgetRender.entry] null and the
+ * card empty until the app runs.
  *
- * A mirror from an older wire version deserialises to null (spec §4, `AyahPoolMirror.VERSION` 2),
+ * A mirror from an older wire version deserialises to null (spec §4, `AyahPoolMirror.VERSION`),
  * so this is also what rewrites it after an upgrade rather than leaving the card blank.
  */
-private suspend fun ensureMirror(context: Context) {
+private suspend fun ensureMirror() {
     val store = createWidgetKeyValueStore()
     if (AyahPoolMirror.read(store) != null) return
     val deviceTag = Locale.getDefault().toLanguageTag()
-    // The user's own reading settings, not a hardcoded default: a missing mirror here is not
-    // necessarily a fresh install — it is just as likely a version-2 rejection of an old-format
-    // mirror (spec §4) or a prefs file the system cleared, and either one must not silently hand
-    // someone who chose another translation the default one. Only a settings read that actually
-    // throws falls back to the language's own defaults, so the widget still draws something.
-    val readingSettings = runCatching {
-        appContainer.settingsRepository.readingSettings(deviceTag).first()
-            .forAyahFormat(appContainer.onboardingStore.ayahFormat.first())
-    }.getOrElse { ReadingSettings.defaultsFor(deviceTag) }
-    runCatching {
-        AyahPoolMirrorWriter.write(
-            store,
-            appContainer.quranRepository,
-            readingSettings,
-            deviceTag,
-            createPlatformFormat(),
-        )
-    }
+    runCatching { appContainer.writeAyahWidgetMirror(deviceTag, createPlatformFormat(), store) }
 }
 
 /**
@@ -171,13 +154,11 @@ private fun readAyahRender(
     val deviceTag = Locale.getDefault().toLanguageTag()
     val mirror = AyahPoolMirror.read(store)
 
-    // A mirror written before the seed (an interrupted first write) rotates from 0 rather than
-    // failing; the next successful write puts the install's real seed in place.
-    val seed = AyahPoolMirror.seed(store) ?: 0L
-    val today = LocalDate.now()
-    val entry = mirror?.entryFor(
-        AyahRotation.epochDay(today.year, today.monthValue, today.dayOfMonth),
-        seed,
+    // The ayah of the latest reminder slot (AyahSlots): the card turns over with the reminders.
+    val now = LocalDateTime.now()
+    val entry = mirror?.entryAt(
+        AyahRotation.epochDay(now.year, now.monthValue, now.dayOfMonth),
+        now.hour * 60 + now.minute,
     )
 
     val background = store.getString("widget_background")
@@ -190,6 +171,7 @@ private fun readAyahRender(
         // under, so the footer's digits follow the script the names are already in.
         languageTag = mirror?.languageTag ?: deviceTag,
         showTranslation = mirror?.showsTranslation == true,
+        showArabic = entry == null || mirror?.showsArabicFor(entry) != false,
         translationRtl = mirror?.translationRtl == true,
         // The app's own digit set as it recorded it, not the CLDR default for the tag: under an
         // `ar-LY` per-app locale the S23 draws the app's numbers in Arabic-Indic digits and the
@@ -219,6 +201,7 @@ private fun AyahWidgetContent(render: AyahWidgetRender) {
             entry,
             render.colors,
             render.showTranslation,
+            render.showArabic,
             render.translationRtl,
             render.languageTag,
             render.arabicIndicDigits,
@@ -236,6 +219,7 @@ private fun AyahWidgetContent(render: AyahWidgetRender) {
                     languageTag = render.languageTag,
                     translationRtl = render.translationRtl,
                     showTranslation = render.showTranslation,
+                    showArabic = render.showArabic,
                     textArgb = render.colors.textArgb.toInt(),
                     accentArgb = render.colors.accentArgb.toInt(),
                 ),

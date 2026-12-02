@@ -1,7 +1,5 @@
 package com.taqvo.app.ayah
 
-import com.taqvo.app.quran.ReadingSettings
-
 /**
  * How the daily ayah reminders are set (onboarding screen 09): [count] a day, spread evenly from
  * [startMinute] to [endMinute] (minutes after local midnight). [denied] records that the system
@@ -44,7 +42,7 @@ data class AyahReminderSettings(
     }
 }
 
-/** How an ayah is shown on widgets and in reminders (onboarding screen 17). */
+/** How an ayah is shown in the feed, on the ayah widget and in reminders (onboarding screen 17). */
 enum class AyahFormat {
     TRANSLATION,
     ARABIC_TRANSLATION,
@@ -56,11 +54,3 @@ enum class AyahFormat {
         val DEFAULT = TRANSLATION
     }
 }
-
-/**
- * The reading settings the ayah widget is written with under [format]: Arabic only is the
- * widget's own no-translation card. Translation only still shows the Arabic on the widget, whose
- * card is laid out around it; the reminders honour it in full ([AyahReminderSource]).
- */
-fun ReadingSettings.forAyahFormat(format: AyahFormat): ReadingSettings =
-    if (format == AyahFormat.ARABIC) copy(translationId = ReadingSettings.NO_TRANSLATION) else this

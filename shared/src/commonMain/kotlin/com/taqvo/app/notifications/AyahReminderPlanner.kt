@@ -11,7 +11,7 @@ import kotlinx.datetime.toLocalDateTime
 import com.taqvo.app.ayah.AyahReminderSettings
 import com.taqvo.app.domain.Prayer
 import com.taqvo.app.domain.PrayerSound
-import kotlin.random.Random
+import com.taqvo.app.widget.AyahSlots
 import kotlin.time.Instant
 
 /** One ayah as a reminder shows it: its reference as the title, its words as the body. */
@@ -57,9 +57,10 @@ object AyahReminderPlanner {
         }
     }
 
-    /** [count] candidates for [date]: a shuffle of all of them, repeated only if [count] is more. */
-    internal fun drawFor(date: LocalDate, seed: Long, candidates: List<AyahReminderText>, count: Int): List<AyahReminderText> {
-        val shuffled = candidates.shuffled(Random(seed xor date.toEpochDays().toLong() * 0x9E3779B97F4A7C15uL.toLong()))
-        return List(count) { shuffled[it % shuffled.size] }
-    }
+    /**
+     * [count] candidates for [date]: a shuffle of all of them, repeated only if [count] is more.
+     * [AyahSlots.draw] is the ayah widget's draw too, so the widget shows the latest reminder's ayah.
+     */
+    internal fun drawFor(date: LocalDate, seed: Long, candidates: List<AyahReminderText>, count: Int): List<AyahReminderText> =
+        AyahSlots.draw(date.toEpochDays().toLong(), seed, candidates.size, count).map { candidates[it] }
 }

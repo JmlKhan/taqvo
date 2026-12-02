@@ -15,13 +15,13 @@ import kotlinx.coroutines.withTimeout
 import java.time.ZoneId
 
 /**
- * The ayah widget's own refresh alarm: one firing per day, just after local midnight.
+ * The daily cards' own refresh alarm: at each of the ayah card's turns, which are the daily ayah
+ * reminders' times ([AyahSlots]), and at local midnight for the dua card.
  *
  * The prayer widgets tick every five minutes because their countdown is wrong the moment it is
- * drawn. This card changes exactly once a day — the rotation is a function of the local date
- * (spec §5) — so a five-minute chain would be fifty pointless redraws an hour of a megabyte-sized
- * bitmap each. Hence a separate, far cheaper cadence, and hence the ayah widget is deliberately
- * *not* part of [TaqvoWidgets.updateAll].
+ * drawn. These cards change only a few times a day, so a five-minute chain would be fifty
+ * pointless redraws an hour of a megabyte-sized bitmap each. Hence a separate, far cheaper
+ * cadence, and hence the ayah widget is deliberately *not* part of [TaqvoWidgets.updateAll].
  *
  * The same restraint applies to the alarm's own flavour, for the reasons spelled out in
  * [WidgetRefreshScheduler]: an inexact `setWindow`, so it batches and defers under Doze and needs
@@ -37,9 +37,9 @@ object AyahWidgetScheduler {
      * cannot collide on a `PendingIntent`. */
     private const val REQUEST_CODE = 0x7A9B
 
-    /** Spec §6's 00:00–00:05 delivery window. Generous on purpose: the ayah has already changed
-     * by the time the alarm is armed for, so the only thing lateness costs is how soon the card
-     * agrees — and a wide window is what lets the platform batch this with whatever else it is
+    /** Five minutes from each turn, as spec §6 gave midnight. Generous on purpose: the ayah has
+     * already changed by the time the alarm is armed for, so the only thing lateness costs is how
+     * soon the card agrees — and a wide window is what lets the platform batch this with whatever else it is
      * already waking for. */
     private const val WINDOW_MILLIS: Long = 5L * 60L * 1000L
 
@@ -58,7 +58,17 @@ object AyahWidgetScheduler {
         AyahMidnight.nextMidnight(System.currentTimeMillis(), zone)
 
     /**
-     * Arms tomorrow's redraw. Idempotent — `FLAG_UPDATE_CURRENT` on a fixed request code replaces
+     * The next redraw: the ayah card's next turn ([AyahMidnight.nextSlot], at the reminder times
+     * the mirror carries) or the dua card's midnight, whichever is sooner.
+     */
+    fun nextRedraw(zone: ZoneId = ZoneId.systemDefault()): Long {
+        val now = System.currentTimeMillis()
+        val slots = AyahPoolMirror.read(createWidgetKeyValueStore())?.slotMinutes.orEmpty()
+        return minOf(AyahMidnight.nextSlot(now, zone, slots), AyahMidnight.nextMidnight(now, zone))
+    }
+
+    /**
+     * Arms the next redraw. Idempotent — `FLAG_UPDATE_CURRENT` on a fixed request code replaces
      * the pending alarm rather than stacking another — so the receiver may call it from every
      * `onUpdate` without multiplying it.
      */
@@ -68,7 +78,7 @@ object AyahWidgetScheduler {
         // propagate out of a broadcast and take the process down with it.
         runCatching {
             alarmManager.setWindow(
-                AlarmManager.RTC, nextMidnight(), WINDOW_MILLIS, pendingIntent(context),
+                AlarmManager.RTC, nextRedraw(), WINDOW_MILLIS, pendingIntent(context),
             )
         }
     }
@@ -101,7 +111,7 @@ internal fun anyAyahWidgetPlaced(
 }
 
 /**
- * Midnight's delivery: redraw the card for the new date, then arm tomorrow's.
+ * A turn's delivery: redraw the cards for the new slot or date, then arm the next one.
  *
  * The re-arm runs first and synchronously, as the prayer chain's does — if the redraw times out
  * or the process is reclaimed mid-coroutine, a broken chain would silently drop the widget back
@@ -124,7 +134,7 @@ class TaqvoAyahRefreshReceiver : BroadcastReceiver() {
             try {
                 withTimeout(WORK_BUDGET_MILLIS) { runCatching { TaqvoWidgets.updateAyah(appContext) } }
             } catch (_: TimeoutCancellationException) {
-                // Tomorrow is already armed, and `updatePeriodMillis` sits underneath: skipping
+                // The next turn is already armed, and `updatePeriodMillis` sits underneath: skipping
                 // one delivery is the whole cost.
             } finally {
                 pendingResult.finish()

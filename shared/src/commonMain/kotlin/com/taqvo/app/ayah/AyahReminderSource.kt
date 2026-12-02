@@ -1,48 +1,49 @@
 package com.taqvo.app.ayah
 
+import com.taqvo.app.content.ContentLang
 import com.taqvo.app.i18n.PlatformFormat
 import com.taqvo.app.i18n.UiLanguage
 import com.taqvo.app.notifications.AyahReminderText
-import com.taqvo.app.quran.QuranSource
-import com.taqvo.app.quran.ReadingSettings
-import com.taqvo.app.widget.AyahPool
+import com.taqvo.app.widget.AyahPoolEntry
 
 /**
- * The words the daily ayah reminders can carry, read from the bundled Quran at schedule time:
- * the pool ayahs of the reader's themes ([AyahThemes.refsFor]), each as [format] shows it, with
- * the reader's own [reading] translation. The title is the reference, in the interface
- * language's surah naming and digits.
+ * The words the daily ayah reminders can carry, read at schedule time: the [DailyAyahPool] of the
+ * reader's themes, the feed's own ayahs and translation, each as [AyahFormat] shows it. The title
+ * is the reference, in the interface language's surah naming and digits.
+ *
+ * The list is the widget's pool, in the widget's order, which is what lets the ayah widget show
+ * the ayah of the latest reminder ([com.taqvo.app.widget.AyahSlots]).
  */
-class AyahReminderSource(private val quran: QuranSource) {
+class AyahReminderSource(private val pool: DailyAyahPool) {
 
     suspend fun candidates(
         themeIds: List<String>,
         format: AyahFormat,
-        reading: ReadingSettings,
+        lang: ContentLang,
         platformFormat: PlatformFormat,
     ): List<AyahReminderText> {
         val arabicUi = UiLanguage.of(platformFormat.languageTag()) == UiLanguage.ARABIC
-        val surahs = quran.surahs().associateBy { it.number }
-        val arabicByRef = mutableMapOf<Pair<Int, Int>, String?>()
-        suspend fun arabic(ref: Pair<Int, Int>): String? =
-            arabicByRef.getOrPut(ref) { quran.ayahText(ref.first, ref.second) }
-        // Every pool ayah's Arabic is read up front: "short" is measured on it.
-        AyahPool.REFS.forEach { arabic(it) }
-        val refs = AyahThemes.refsFor(themeIds) { arabicByRef[it] }
-        val translationOn = reading.translationId != ReadingSettings.NO_TRANSLATION
-        return refs.mapNotNull { ref ->
-            val (surah, ayah) = ref
-            val arabicText = arabicByRef[ref] ?: return@mapNotNull null
-            val translation = if (translationOn) quran.translationText(reading.translationId, surah, ayah)?.takeIf { it.isNotBlank() } else null
-            val body = when {
-                format == AyahFormat.ARABIC || translation == null -> arabicText
+        return pool.entries(themeIds, lang, withTranslation = format != AyahFormat.ARABIC).map { entry ->
+            val name = (if (arabicUi) entry.surahArabic else entry.surahLatin).takeIf { it.isNotEmpty() }
+            val number = "${platformFormat.localizedDigits(entry.surah)}:${platformFormat.localizedDigits(entry.ayah)}"
+            AyahReminderText(
+                entry.surah,
+                entry.ayah,
+                title = listOfNotNull(name, number).joinToString(" · "),
+                body = bodyOf(entry, format),
+            )
+        }
+    }
+
+    companion object {
+        /** [entry]'s words under [format]; the Arabic whenever there is no translation to show. */
+        fun bodyOf(entry: AyahPoolEntry, format: AyahFormat): String {
+            val translation = entry.translation.takeIf { it.isNotBlank() }
+            return when {
+                format == AyahFormat.ARABIC || translation == null -> entry.arabic
                 format == AyahFormat.TRANSLATION -> translation
-                else -> "$arabicText\n$translation"
+                else -> "${entry.arabic}\n$translation"
             }
-            val info = surahs[surah]
-            val name = if (arabicUi) info?.nameArabic else info?.nameLatin
-            val number = "${platformFormat.localizedDigits(surah)}:${platformFormat.localizedDigits(ayah)}"
-            AyahReminderText(surah, ayah, title = listOfNotNull(name, number).joinToString(" · "), body = body)
         }
     }
 }

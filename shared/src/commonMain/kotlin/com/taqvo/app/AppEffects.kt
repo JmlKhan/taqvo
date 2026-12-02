@@ -31,8 +31,6 @@ import com.taqvo.app.nav.openWidgetAyah
 import com.taqvo.app.notifications.returnToFrontReschedules
 import com.taqvo.app.recitation.foregroundReturnsToRecitation
 import com.taqvo.app.settings.SettingsRepository
-import com.taqvo.app.widget.AyahPoolMirrorWriter
-import com.taqvo.app.ayah.forAyahFormat
 import com.taqvo.app.widget.DuaPoolMirrorWriter
 import com.taqvo.app.widget.createWidgetKeyValueStore
 import com.taqvo.app.widget.refreshWidgets
@@ -200,9 +198,10 @@ internal fun AyahPoolMirror(
     settings: SettingsRepository,
     container: AppContainer,
 ) {
-    // Ayah widget pool mirror (design spec §4): fills the widget KeyValueStore from the Quran
-    // database once on start, again whenever the reading translation changes, and again whenever
-    // the UI language does, so neither widget process ever has to open the database itself. The
+    // Ayah widget pool mirror (design spec §4): fills the widget KeyValueStore from the feed's
+    // content.db once on start, again whenever the ayah format, the themes, the reminder times or
+    // the app language change, and again whenever the UI language does, so neither widget process
+    // ever has to open a database itself, and the card shows what the feed and reminders do. The
     // database work runs off the main thread, and a failure here (a locked store, a database that
     // failed to open) is swallowed rather than crashing the app — the mirror simply stays stale
     // until the next successful write.
@@ -223,9 +222,6 @@ internal fun AyahPoolMirror(
         val store = createWidgetKeyValueStore()
         suspend fun writeMirror() {
             runCatching {
-                // The reader's display format (onboarding screen 17) shapes the card too.
-                val reading = settings.readingSettings(languageTag).first()
-                    .forAyahFormat(container.onboardingStore.ayahFormat.first())
                 val result = withContext(Dispatchers.Default) {
                     // The dua card's pool rides on the same write: it follows the interface
                     // language too, and one refresh below redraws both daily cards.
@@ -235,7 +231,7 @@ internal fun AyahPoolMirror(
                         DuaPoolMirrorWriter.write(store, items, text, languageTag, format)
                     }
                     runCatching {
-                        AyahPoolMirrorWriter.write(store, container.quranRepository, reading, languageTag, format)
+                        container.writeAyahWidgetMirror(languageTag, format, store)
                     }
                 }
                 result.onSuccess { refreshWidgets() }
@@ -243,10 +239,13 @@ internal fun AyahPoolMirror(
         }
         writeMirror()
         runCatching {
+            val onboarding = container.onboardingStore
             combine(
-                settings.readingSettings(languageTag).map { it.translationId },
-                container.onboardingStore.ayahFormat,
-            ) { translationId, ayahFormat -> translationId to ayahFormat }
+                onboarding.ayahFormat,
+                onboarding.answers.map { it.contentTypes },
+                onboarding.ayahReminders.map { it.minutesOfDay() },
+                settings.appLanguage,
+            ) { ayahFormat, themes, slots, language -> listOf(ayahFormat, themes, slots, language) }
                 .distinctUntilChanged()
                 .drop(1)
                 .collect { writeMirror() }

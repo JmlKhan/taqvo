@@ -1,65 +1,55 @@
 package com.taqvo.app.widget
 
+import com.taqvo.app.ayah.AyahFormat
+import com.taqvo.app.content.ContentLang
 import com.taqvo.app.i18n.PlatformFormat
-import com.taqvo.app.quran.QuranSource
-import com.taqvo.app.quran.ReadingSettings
-import com.taqvo.app.quran.RTL_TRANSLATION_LANGUAGES
 import kotlin.random.Random
 
 /**
- * Fills the widget pool mirror (design spec §4) from the Quran database: reads the hundred
- * [AyahPool.REFS] ayahs and the active translation, then writes an [AyahPoolMirror] and — the
- * first time only — a rotation seed. Stays in `shared` rather than `:widgetcore` because it needs
- * [QuranSource]; the mirror it produces is all either widget process ever reads.
+ * Writes the ayah widget's mirror (design spec §4) from the [com.taqvo.app.ayah.DailyAyahPool]:
+ * the feed's ayahs and translation, the reader's ayah format, and the reminder times and seed the
+ * card turns over with. The mirror is all either widget process ever reads; neither opens a
+ * database itself.
  */
 object AyahPoolMirrorWriter {
+
+    /** The mirror's translation id when the format asks for the Arabic alone. */
+    const val NO_TRANSLATION = "none"
+
     /**
-     * Reads the hundred pool ayahs and the [settings] translation, writes the mirror and, once per
-     * install, the seed. Returns the mirror written.
+     * Writes the mirror for [entries] and, once per install, the pool seed the dua card rotates
+     * on. Returns the mirror written.
      *
-     * [format] is asked one question — what a `1` looks like — and the answer is recorded in the
+     * [format] is asked one question, what a `1` looks like, and the answer is recorded in the
      * mirror as [AyahPoolMirror.arabicIndicDigits], so the widget footer's reference uses the
-     * digits the app itself is drawing rather than the ones CLDR's default for [languageTag]
-     * would suggest (D2, S23 round). It is a parameter rather than a `createPlatformFormat()`
-     * call inside so this stays a plain, testable function with no platform of its own.
+     * digits the app itself is drawing (D2, S23 round).
      */
-    suspend fun write(
+    fun write(
         store: KeyValueStore,
-        quran: QuranSource,
-        settings: ReadingSettings,
+        entries: List<AyahPoolEntry>,
+        ayahFormat: AyahFormat,
+        lang: ContentLang,
         languageTag: String,
         format: PlatformFormat,
+        slotMinutes: List<Int>,
+        slotSeed: Long,
         newSeed: () -> Long = { Random.nextLong() },
     ): AyahPoolMirror {
-        // Several pool ayahs share a surah (e.g. 2, 3, 7, 9, 17 each appear more than once), so
-        // each distinct surah is looked up once rather than once per pool entry.
-        val surahByNumber = AyahPool.REFS.map { it.first }.distinct().associateWith { quran.surah(it) }
-        val translationOff = settings.translationId == ReadingSettings.NO_TRANSLATION
-        val entries = AyahPool.REFS.map { (surah, ayah) ->
-            val surahInfo = surahByNumber.getValue(surah)
-            AyahPoolEntry(
-                surah = surah,
-                ayah = ayah,
-                surahLatin = surahInfo.nameLatin,
-                surahArabic = surahInfo.nameArabic,
-                arabic = quran.ayahText(surah, ayah).orEmpty(),
-                translation = if (translationOff) "" else quran.translationText(settings.translationId, surah, ayah).orEmpty(),
-            )
-        }
         val mirror = AyahPoolMirror(
             languageTag = languageTag,
-            translationId = settings.translationId,
-            translationRtl = settings.translationId.substringBefore('.') in RTL_TRANSLATION_LANGUAGES,
+            translationId = if (ayahFormat == AyahFormat.ARABIC) NO_TRANSLATION else lang.tag,
+            // content.db's translations are all Uzbek, written left to right.
+            translationRtl = false,
             arabicIndicDigits = format.usesNativeDigits(),
             entries = entries,
+            showArabic = ayahFormat != AyahFormat.TRANSLATION,
+            slotMinutes = slotMinutes,
+            slotSeed = slotSeed,
         )
         // Seed first, mirror second, and never the other way round. Both widget processes read
         // the two keys independently, so a draw that lands between the two writes sees whatever is
-        // already there: with the mirror first, a first-ever write leaves a real pool next to a
-        // missing seed and the card rotates on the fallback seed 0 — a different ayah from the one
-        // every later draw shows. With the seed first, that same window shows *no* mirror, which
-        // both widgets already handle (Android writes it, iOS shows the placeholder) and which the
-        // very next draw corrects.
+        // already there: with the seed first, that window shows *no* mirror, which both widgets
+        // already handle (Android writes it, iOS shows the placeholder) and the next draw corrects.
         if (AyahPoolMirror.seed(store) == null) {
             AyahPoolMirror.writeSeed(store, newSeed())
         }

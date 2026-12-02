@@ -74,20 +74,18 @@ fun AyahWidgetPreview(
     // Read once per composition, like the prayer preview: the mirror only changes when the Prayer
     // screen rewrites it, so re-reading on every recomposition would be wasted work for a preview
     // whose only job here is to react to [background] changing.
-    val (mirror, seed) = remember {
-        val store = createWidgetKeyValueStore()
-        AyahPoolMirror.read(store) to (AyahPoolMirror.seed(store) ?: 0L)
-    }
-    val zone = TimeZone.currentSystemDefault()
-    val today = Clock.System.now().toLocalDateTime(zone).date
-    val epochDay = AyahRotation.epochDay(today.year, today.monthNumber, today.dayOfMonth)
-    val shown = mirror?.entryFor(epochDay, seed)?.let {
+    val mirror = remember { AyahPoolMirror.read(createWidgetKeyValueStore()) }
+    val now = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault())
+    val epochDay = AyahRotation.epochDay(now.year, now.monthNumber, now.dayOfMonth)
+    // The card's ayah at this minute: the latest reminder slot's, as both real widgets pick it.
+    val shown = mirror?.entryAt(epochDay, now.hour * 60 + now.minute)?.let {
         AyahPreviewContent(
             it,
-            mirror.showsTranslation,
+            mirror.showsTranslation && it.translation.isNotEmpty(),
             mirror.translationRtl,
             mirror.languageTag,
             mirror.arabicIndicDigits,
+            showsArabic = mirror.showsArabicFor(it),
         )
     } ?: AyahPreviewContent(
         SampleEntry,
@@ -124,11 +122,13 @@ private data class AyahPreviewContent(
     val translationRtl: Boolean,
     val languageTag: String?,
     val arabicIndicDigits: Boolean?,
+    /** False under the "translation only" format: the translation is then the card's only text. */
+    val showsArabic: Boolean = true,
 )
 
 @Composable
 private fun AyahCardSurface(shown: AyahPreviewContent, colors: WidgetPaletteColors) {
-    val (entry, showsTranslation, translationRtl, languageTag, arabicIndicDigits) = shown
+    val (entry, showsTranslation, translationRtl, languageTag, arabicIndicDigits, showsArabic) = shown
     val textColor = Color(colors.textArgb)
     Column(
         Modifier
@@ -139,7 +139,7 @@ private fun AyahCardSurface(shown: AyahPreviewContent, colors: WidgetPaletteColo
             .padding(14.dp),
     ) {
         Column(Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.Center) {
-            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+            if (showsArabic) CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
                 Text(
                     buildAnnotatedString {
                         append(entry.arabic)
@@ -156,13 +156,15 @@ private fun AyahCardSurface(shown: AyahPreviewContent, colors: WidgetPaletteColo
                 )
             }
             if (showsTranslation) {
-                Spacer(Modifier.height(8.dp))
+                if (showsArabic) Spacer(Modifier.height(8.dp))
                 val translationDirection = if (translationRtl) LayoutDirection.Rtl else LayoutDirection.Ltr
                 CompositionLocalProvider(LocalLayoutDirection provides translationDirection) {
+                    // Alone on the card, the translation takes the Arabic's place: larger, full ink.
+                    val size = if (showsArabic) translationSizeFor(entry.translation) else translationOnlySizeFor(entry.translation)
                     Text(
                         entry.translation,
-                        style = TaqvoText.caption.copy(fontSize = translationSizeFor(entry.translation)),
-                        color = textColor.copy(alpha = 0.62f),
+                        style = TaqvoText.caption.copy(fontSize = size, lineHeight = size * 1.45f),
+                        color = if (showsArabic) textColor.copy(alpha = 0.62f) else textColor,
                         textAlign = TextAlign.Start,
                         modifier = Modifier.fillMaxWidth(),
                     )
@@ -296,6 +298,13 @@ private fun ayahArabicStyle(arabic: String): TextStyle {
  */
 private fun translationSizeFor(translation: String) =
     if (translation.length <= 120) 13.sp else 12.sp
+
+/** The translation's size when it is the card's only text, by the same character-count rule. */
+private fun translationOnlySizeFor(translation: String) = when {
+    translation.length <= 90 -> 18.sp
+    translation.length <= 160 -> 16.sp
+    else -> 14.sp
+}
 
 /**
  * Ar-Ra'd 13:28, its Saheeh International translation, for when the mirror has not been written

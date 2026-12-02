@@ -37,4 +37,21 @@ object AyahMidnight {
             .atStartOfDay(zone)
             .toInstant()
             .toEpochMilli()
+
+    /**
+     * The next instant the ayah card turns over after [nowMillis] in [zone]: the next of
+     * [slotMinutes] (minutes after local midnight, the reminder times; [AyahSlots]) still to come
+     * today, or tomorrow's first. Never later than [nextMidnight] when there are no slots, so the
+     * alarm still turns the dua card over at midnight. Always strictly ahead of [nowMillis].
+     */
+    fun nextSlot(nowMillis: Long, zone: ZoneId, slotMinutes: List<Int>): Long {
+        val now = Instant.ofEpochMilli(nowMillis).atZone(zone)
+        val minuteOfDay = now.hour * 60 + now.minute
+        val today = now.toLocalDate()
+        val minute = AyahSlots.nextChange(minuteOfDay, slotMinutes)
+        val (date, at) = if (minute != null) today to minute else today.plusDays(1) to slotMinutes.ifEmpty { listOf(0) }.first()
+        // `atZone` moves a time that falls in a spring-forward gap to just past it.
+        val instant = date.atTime(at / 60, at % 60).atZone(zone).toInstant().toEpochMilli()
+        return if (instant > nowMillis) instant else nextMidnight(nowMillis, zone)
+    }
 }

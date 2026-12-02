@@ -44,7 +44,16 @@ class AyahCardInput(
     val showTranslation: Boolean,
     val textArgb: Int,
     val accentArgb: Int,
+    /**
+     * False under the "translation only" format: the translation is then the card's only text,
+     * drawn in the Arabic's place. Ignored when there is no translation to draw ([drawsArabic]).
+     */
+    val showArabic: Boolean = true,
 )
+
+/** Whether the card draws the Arabic: as asked, or whenever there is no translation to stand in for it. */
+private val AyahCardInput.drawsArabic: Boolean
+    get() = showArabic || !showTranslation || entry.translation.isEmpty()
 
 /**
  * Draws the ayah card's text to a transparent bitmap with `android.graphics` (design spec §2).
@@ -97,6 +106,17 @@ object AyahCardRenderer {
      * reads as two unrelated blocks, and the x0.6 rule wants 17 sp long before the Arabic
      * reaches its own ceiling. */
     private const val TRANSLATION_MAX_SP = 17f
+
+    /**
+     * Auto-fit range for a translation drawn alone (the "translation only" format), walked like
+     * the Arabic's. The ceiling grows with the drawn height the same way, up to
+     * [TRANSLATION_ONLY_CEILING_SP]; the floor stays above the 11.5 sp a translation gets beside
+     * the Arabic.
+     */
+    private const val TRANSLATION_ONLY_MAX_SP = 22
+    private const val TRANSLATION_ONLY_MIN_SP = 12
+    private const val TRANSLATION_ONLY_CEILING_SP = 30
+    private const val TRANSLATION_ONLY_GROWTH_PER_DP = 0.04f
 
     private const val ARABIC_LINE_HEIGHT = 1.75f
     private const val TRANSLATION_LINE_HEIGHT = 1.45f
@@ -225,7 +245,8 @@ object AyahCardRenderer {
 
     /** The three text blocks of one candidate layout, with the gaps the spec puts between them. */
     private class CardBlocks(
-        val arabic: StaticLayout,
+        /** Null under the "translation only" format. */
+        val arabic: StaticLayout?,
         val translation: StaticLayout?,
         val footer: FooterRow,
         val arabicUi: Boolean,
@@ -242,7 +263,11 @@ object AyahCardRenderer {
             get() = if (hideFooter) 0f else footerGapPx + rulePx + ruleGapPx + footer.height
 
         val contentHeight: Float
-            get() = arabic.height + (translation?.let { translationGapPx + it.height } ?: 0f)
+            get() {
+                val arabicHeight = arabic?.height?.toFloat() ?: 0f
+                val gap = if (arabic != null && translation != null) translationGapPx else 0f
+                return arabicHeight + gap + (translation?.height?.toFloat() ?: 0f)
+            }
 
         val totalHeight: Float
             get() = contentHeight + footerBlockHeight
@@ -270,6 +295,13 @@ object AyahCardRenderer {
         return grown.coerceIn(ARABIC_MAX_SP.toFloat(), ARABIC_CEILING_SP.toFloat()).toInt()
     }
 
+    /** The top of the walk for a translation drawn alone: the same height rule as [maxArabicSp], at its own sizes. */
+    private fun maxTranslationOnlySp(input: AyahCardInput): Int {
+        val heightDp = input.heightPx / input.density
+        val grown = TRANSLATION_ONLY_MAX_SP + (heightDp - FIT_HEIGHT_DP) * TRANSLATION_ONLY_GROWTH_PER_DP
+        return grown.coerceIn(TRANSLATION_ONLY_MAX_SP.toFloat(), TRANSLATION_ONLY_CEILING_SP.toFloat()).toInt()
+    }
+
     private fun fit(
         context: Context,
         input: AyahCardInput,
@@ -279,14 +311,18 @@ object AyahCardRenderer {
         footer: FooterRow,
         compact: Boolean,
     ): CardBlocks {
-        for (sp in maxArabicSp(input) downTo ARABIC_MIN_SP) {
+        // The walk is over the lead text's size: the Arabic's, or the translation's when it is alone.
+        val top = if (input.drawsArabic) maxArabicSp(input) else maxTranslationOnlySp(input)
+        val floorSp = if (input.drawsArabic) ARABIC_MIN_SP else TRANSLATION_ONLY_MIN_SP
+        for (sp in top downTo floorSp) {
             val blocks = blocksAt(context, input, density, innerWidth, footer, compact, sp.toFloat(), maxLines = null)
             if (blocks.totalHeight <= innerHeight) return blocks
         }
         // Nothing fit even at the floor. The Arabic keeps its full height whatever that costs —
         // half an ayah is not an ayah — and the translation takes whatever height is left.
-        val floorBlocks = blocksAt(context, input, density, innerWidth, footer, compact, ARABIC_MIN_SP.toFloat(), maxLines = null)
-        if (floorBlocks.arabic.height > innerHeight - floorBlocks.footerBlockHeight) {
+        val floorBlocks = blocksAt(context, input, density, innerWidth, footer, compact, floorSp.toFloat(), maxLines = null)
+        val floorArabic = floorBlocks.arabic
+        if (floorArabic != null && floorArabic.height > innerHeight - floorBlocks.footerBlockHeight) {
             // Even the Arabic alone, at the floor size, outgrows the space above the footer.
             // Drawing the footer under it would mean painting over the Arabic instead — worse
             // than not drawing it — so it is dropped outright and the Arabic gets the full inner
@@ -294,7 +330,7 @@ object AyahCardRenderer {
             // a floor of zero, so if it still does not fit the only edge that gives is the
             // bottom; the top padding is never crossed.
             return CardBlocks(
-                arabic = floorBlocks.arabic,
+                arabic = floorArabic,
                 translation = null,
                 footer = floorBlocks.footer,
                 arabicUi = floorBlocks.arabicUi,
@@ -306,21 +342,24 @@ object AyahCardRenderer {
             )
         }
         val translation = floorBlocks.translation ?: return floorBlocks
-        val available = innerHeight - floorBlocks.arabic.height - floorBlocks.translationGapPx -
-            floorBlocks.footerBlockHeight
+        val above = floorArabic?.let { it.height + floorBlocks.translationGapPx } ?: 0f
+        val available = innerHeight - above - floorBlocks.footerBlockHeight
         val lineHeight = (translation.getLineBottom(0) - translation.getLineTop(0)).toFloat()
-        val lines = if (lineHeight <= 0f) 0 else floor(available / lineHeight).toInt()
+        val fitted = if (lineHeight <= 0f) 0 else floor(available / lineHeight).toInt()
+        // Alone on the card, the translation always keeps a line: an empty card says nothing.
+        val lines = if (floorArabic == null) fitted.coerceAtLeast(1) else fitted
         if (lines >= translation.lineCount) return floorBlocks
         return blocksAt(
-            context, input, density, innerWidth, footer, compact, ARABIC_MIN_SP.toFloat(),
+            context, input, density, innerWidth, footer, compact, floorSp.toFloat(),
             maxLines = lines,
         )
     }
 
     /**
-     * One candidate layout at [arabicSp]. A null [maxLines] lets the translation take as many
-     * lines as it needs; a positive one clamps it and ellipsises the end; zero drops it entirely,
-     * which is what a cell with no room left for even one line gets.
+     * One candidate layout at [leadSp]: the Arabic's size, or the translation's own when it is
+     * drawn alone. A null [maxLines] lets the translation take as many lines as it needs; a
+     * positive one clamps it and ellipsises the end; zero drops it entirely, which is what a cell
+     * with no room left for even one line gets.
      */
     private fun blocksAt(
         context: Context,
@@ -329,11 +368,16 @@ object AyahCardRenderer {
         innerWidth: Int,
         footer: FooterRow,
         compact: Boolean,
-        arabicSp: Float,
+        leadSp: Float,
         maxLines: Int?,
     ): CardBlocks {
-        val arabic = arabicLayout(context, input, density, innerWidth, arabicSp)
-        val translationSp = (arabicSp * TRANSLATION_RATIO).coerceIn(TRANSLATION_MIN_SP, TRANSLATION_MAX_SP)
+        val drawsArabic = input.drawsArabic
+        val arabic = if (drawsArabic) arabicLayout(context, input, density, innerWidth, leadSp) else null
+        val translationSp = if (drawsArabic) {
+            (leadSp * TRANSLATION_RATIO).coerceIn(TRANSLATION_MIN_SP, TRANSLATION_MAX_SP)
+        } else {
+            leadSp
+        }
         val translation = when {
             !input.showTranslation || input.entry.translation.isEmpty() -> null
             maxLines != null && maxLines <= 0 -> null
@@ -398,7 +442,9 @@ object AyahCardRenderer {
         maxLines: Int?,
     ): StaticLayout {
         val text = input.entry.translation
-        val paint = textPaint(context, FONT_MANROPE, sp, density, input.textArgb.withAlpha(SECONDARY_ALPHA))
+        // Beside the Arabic it is the quieter text; alone, it is the card's text and takes full ink.
+        val argb = if (input.drawsArabic) input.textArgb.withAlpha(SECONDARY_ALPHA) else input.textArgb
+        val paint = textPaint(context, FONT_MANROPE, sp, density, argb)
         val builder = StaticLayout.Builder.obtain(text, 0, text.length, paint, widthPx)
             .setAlignment(Layout.Alignment.ALIGN_NORMAL)
             .setTextDirection(
@@ -573,10 +619,12 @@ object AyahCardRenderer {
         // taller than the space it was just given, this keeps it pinned to the top padding rather
         // than pushed above it, so the one edge it is allowed to overrun is the bottom.
         var y = padPx + max(0f, (contentBottom - padPx - blocks.contentHeight) / 2f)
-        canvas.withTranslation(left, y) { blocks.arabic.draw(canvas) }
-        y += blocks.arabic.height
+        blocks.arabic?.let { arabic ->
+            canvas.withTranslation(left, y) { arabic.draw(canvas) }
+            y += arabic.height
+        }
         blocks.translation?.let { translation ->
-            y += blocks.translationGapPx
+            if (blocks.arabic != null) y += blocks.translationGapPx
             canvas.withTranslation(left, y) { translation.draw(canvas) }
         }
 

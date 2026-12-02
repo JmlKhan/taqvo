@@ -4,9 +4,9 @@
      to 4x2 (110dp) and up without a cap: the card auto-fits whatever it is given, and the height
      is what it has the most use for.
 
-     updatePeriodMillis is the platform floor of 6h, and is only a backstop. The card changes once
-     a day and AyahWidgetScheduler's midnight alarm is what actually turns it over; this exists so
-     a lost alarm heals itself within a quarter of a day. -->
+     updatePeriodMillis is the platform floor of 6h, and is only a backstop. The card changes at
+     each daily ayah reminder's time and AyahWidgetScheduler's alarm is what actually turns it
+     over; this exists so a lost alarm heals itself within a quarter of a day. -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     android:minWidth="250dp"
     android:minHeight="180dp"

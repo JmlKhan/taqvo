@@ -46,7 +46,14 @@ class AyahPoolMirrorTest {
         translationRtl = false,
         arabicIndicDigits = false,
         entries = listOf(entryOne, entryTwo),
+        showArabic = false,
+        slotMinutes = listOf(540, 735, 930),
+        slotSeed = -7L,
     )
+
+    /** A version-3 header with these fields, for the malformed-input cases. */
+    private fun header(vararg fields: String) = fields.joinToString(fs)
+    private val goodHeader = arrayOf("3", "en-US", "uz-Cyrl", "0", "0", "0", "540,735", "7")
 
     // -- serialize / deserialize round trip --------------------------------------------------
 
@@ -93,8 +100,28 @@ class AyahPoolMirrorTest {
     }
 
     @Test
-    fun theSerialisedHeaderCarriesVersionTwo() {
-        assertEquals("2", AyahPoolMirror.serialize(mirror).substringBefore(fs))
+    fun theSerialisedHeaderCarriesVersionThree() {
+        assertEquals("3", AyahPoolMirror.serialize(mirror).substringBefore(fs))
+    }
+
+    @Test
+    fun roundTripsTheFormatAndTheSlots() {
+        val restored = AyahPoolMirror.deserialize(AyahPoolMirror.serialize(mirror))!!
+        assertFalse(restored.showArabic)
+        assertEquals(listOf(540, 735, 930), restored.slotMinutes)
+        assertEquals(-7L, restored.slotSeed)
+
+        val arabic = mirror.copy(showArabic = true, slotMinutes = emptyList())
+        assertEquals(arabic, AyahPoolMirror.deserialize(AyahPoolMirror.serialize(arabic)))
+    }
+
+    @Test
+    fun theArabicIsDrawnWhenAskedForOrWhenThereIsNoTranslation() {
+        assertFalse(mirror.showsArabicFor(entryOne))
+        assertTrue(mirror.copy(showArabic = true).showsArabicFor(entryOne))
+        assertTrue(mirror.showsArabicFor(entryOne.copy(translation = "")))
+        val noTranslation = mirror.copy(translationId = "none", entries = mirror.entries.map { it.copy(translation = "") })
+        assertTrue(noTranslation.showsArabicFor(noTranslation.entries.first()))
     }
 
     @Test
@@ -125,8 +152,36 @@ class AyahPoolMirrorTest {
 
     @Test
     fun aFutureVersionDeserializesToNull() {
-        val futureVersion = listOf("3", "en-US", "en.sahih", "0", "0").joinToString(fs)
+        val futureVersion = header("4", "en-US", "uz-Cyrl", "0", "0", "0", "540", "7")
         assertNull(AyahPoolMirror.deserialize(futureVersion))
+    }
+
+    @Test
+    fun aVersionTwoMirrorDeserializesToNull() {
+        // Version 2 had no format or slots; the widgets rewrite it (Android) or wait for the app (iOS).
+        val versionTwo = listOf("2", "en-US", "en.sahih", "0", "0").joinToString(fs)
+        val entry = listOf("9", "51", "At-Tawbah", "التوبة", "text", "trans").joinToString(fs)
+        assertNull(AyahPoolMirror.deserialize(versionTwo + rs + entry))
+    }
+
+    @Test
+    fun aBadFormatFieldDeserializesToNull() {
+        val fields = goodHeader.copyOf().also { it[5] = "yes" }
+        assertNull(AyahPoolMirror.deserialize(header(*fields)))
+    }
+
+    @Test
+    fun aBadSlotListDeserializesToNull() {
+        assertNull(AyahPoolMirror.deserialize(header(*goodHeader.copyOf().also { it[6] = "540,noon" })))
+        assertNull(AyahPoolMirror.deserialize(header(*goodHeader.copyOf().also { it[6] = "1440" })))
+        assertNull(AyahPoolMirror.deserialize(header(*goodHeader.copyOf().also { it[7] = "seed" })))
+    }
+
+    @Test
+    fun aWellFormedHeaderAloneDeserializes() {
+        val restored = AyahPoolMirror.deserialize(header(*goodHeader))
+        assertEquals(listOf(540, 735), restored?.slotMinutes)
+        assertEquals(7L, restored?.slotSeed)
     }
 
     @Test
@@ -140,30 +195,26 @@ class AyahPoolMirrorTest {
     }
 
     @Test
-    fun aHeaderMissingTheDigitFieldDeserializesToNull() {
-        val fourFieldHeader = listOf("2", "en-US", "en.sahih", "0").joinToString(fs)
-        assertNull(AyahPoolMirror.deserialize(fourFieldHeader))
+    fun aHeaderMissingTheSlotFieldsDeserializesToNull() {
+        assertNull(AyahPoolMirror.deserialize(header(*goodHeader.copyOfRange(0, 6))))
     }
 
     @Test
     fun aDigitFieldThatIsNotZeroOrOneDeserializesToNull() {
-        val header = listOf("2", "en-US", "en.sahih", "0", "yes").joinToString(fs)
-        assertNull(AyahPoolMirror.deserialize(header))
+        assertNull(AyahPoolMirror.deserialize(header(*goodHeader.copyOf().also { it[4] = "yes" })))
     }
 
     @Test
     fun anEntryWithFiveFieldsDeserializesToNull() {
-        val header = listOf("2", "en-US", "en.sahih", "0", "0").joinToString(fs)
         // Five fields: missing the trailing translation field.
         val shortEntry = listOf("9", "51", "At-Tawbah", "التوبة", "text").joinToString(fs)
-        assertNull(AyahPoolMirror.deserialize(header + rs + shortEntry))
+        assertNull(AyahPoolMirror.deserialize(header(*goodHeader) + rs + shortEntry))
     }
 
     @Test
     fun anEntryWithNonIntegerSurahDeserializesToNull() {
-        val header = listOf("2", "en-US", "en.sahih", "0", "0").joinToString(fs)
         val badEntry = listOf("nine", "51", "At-Tawbah", "التوبة", "text", "trans").joinToString(fs)
-        assertNull(AyahPoolMirror.deserialize(header + rs + badEntry))
+        assertNull(AyahPoolMirror.deserialize(header(*goodHeader) + rs + badEntry))
     }
 
     @Test
@@ -189,24 +240,23 @@ class AyahPoolMirrorTest {
 
     @Test
     fun aHeaderWithTheWrongFieldCountDeserializesToNull() {
-        val tooFewFields = listOf("2", "en-US", "en.sahih").joinToString(fs)
+        val tooFewFields = listOf("3", "en-US", "uz-Cyrl").joinToString(fs)
         assertNull(AyahPoolMirror.deserialize(tooFewFields))
     }
 
-    // -- entryFor / rotation -------------------------------------------------------------------
+    // -- entryAt / slots -----------------------------------------------------------------------
 
     @Test
-    fun entryForUsesAyahRotationIndexFor() {
+    fun entryAtIsTheLatestSlotsDraw() {
         val epochDay = 20705L
-        val seed = 123L
-        val expectedIndex = AyahRotation.indexFor(epochDay, seed, mirror.entries.size)
-        assertEquals(mirror.entries[expectedIndex], mirror.entryFor(epochDay, seed))
+        val expected = AyahSlots.indexAt(epochDay, 800, mirror.slotMinutes, mirror.slotSeed, mirror.entries.size)!!
+        assertEquals(mirror.entries[expected], mirror.entryAt(epochDay, 800))
     }
 
     @Test
-    fun entryForOnEmptyEntriesIsNull() {
+    fun entryAtOnEmptyEntriesIsNull() {
         val empty = mirror.copy(entries = emptyList())
-        assertNull(empty.entryFor(20705L, 123L))
+        assertNull(empty.entryAt(20705L, 800))
     }
 
     // -- store read / write --------------------------------------------------------------------

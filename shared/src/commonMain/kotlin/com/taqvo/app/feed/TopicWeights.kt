@@ -46,6 +46,10 @@ object TopicWeights {
 
     fun prefersShort(contentTypes: List<String>): Boolean = SHORT_AYAHS in contentTypes
 
+    /** Every topic [answer] raises, strongly or mildly; empty for an answer that names no topic. */
+    fun topicsFor(answer: String): Set<String> =
+        BOOSTS[answer]?.let { (strong, mild) -> (strong + mild).toSet() }.orEmpty()
+
     /** [weights] with [delta] added to each of [topics], clamped. Topics not yet weighed start at [START]. */
     fun adjust(weights: Map<String, Double>, topics: Collection<String>, delta: Double): Map<String, Double> {
         val next = weights.toMutableMap()

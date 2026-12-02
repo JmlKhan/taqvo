@@ -1,8 +1,8 @@
 package com.taqvo.app.widget
 
 /**
- * One pool ayah as mirrored for the widgets: the reference, the surah name in both scripts, the
- * Uthmani Arabic text, and the active translation's text (empty when translations are off).
+ * One ayah as mirrored for the widgets: the reference, the surah name in both scripts, the
+ * Arabic text, and its translation as the feed shows it (empty under the "Arabic only" format).
  */
 data class AyahPoolEntry(
     val surah: Int,
@@ -35,16 +35,32 @@ data class AyahPoolMirror(
      */
     val arabicIndicDigits: Boolean,
     val entries: List<AyahPoolEntry>,
+    /**
+     * Whether the card draws the Arabic. False under the "translation only" ayah format, which is
+     * the default and what the feed shows; a card whose entry has no translation draws the Arabic
+     * anyway ([showsArabicFor]).
+     */
+    val showArabic: Boolean = true,
+    /** The minutes after local midnight the card turns over at: the daily ayah reminders' times. */
+    val slotMinutes: List<Int> = emptyList(),
+    /** The reminders' own seed, so the card draws the same ayah the latest reminder carried. */
+    val slotSeed: Long = 0L,
 ) {
     /** True only when a translation is actually selected *and* at least one entry carries one —
      * guards against a mirror written mid-fetch, where the id is set but the text isn't in yet. */
     val showsTranslation: Boolean
         get() = translationId != "none" && entries.any { it.translation.isNotEmpty() }
 
-    /** The entry to show on [epochDay] for an install fixed to [seed] (design spec §5), or null
-     * when the mirror has no entries (nothing has been written yet, or the pool is empty). */
-    fun entryFor(epochDay: Long, seed: Long): AyahPoolEntry? =
-        entries.takeIf { it.isNotEmpty() }?.let { it[AyahRotation.indexFor(epochDay, seed, it.size)] }
+    /**
+     * The entry showing at [minuteOfDay] on [epochDay] (the device's local date and time): the
+     * ayah of the latest reminder slot ([AyahSlots]), or null when the mirror has no entries.
+     */
+    fun entryAt(epochDay: Long, minuteOfDay: Int): AyahPoolEntry? =
+        AyahSlots.indexAt(epochDay, minuteOfDay, slotMinutes, slotSeed, entries.size)?.let { entries[it] }
+
+    /** Whether [entry]'s card draws the Arabic: as [showArabic] asks, or whenever there is no translation to show instead. */
+    fun showsArabicFor(entry: AyahPoolEntry): Boolean =
+        showArabic || !showsTranslation || entry.translation.isEmpty()
 
     companion object {
         /** The [KeyValueStore] key the serialised mirror is written under. */
@@ -56,6 +72,10 @@ data class AyahPoolMirror(
         /**
          * The wire format's version tag, written as the first header field.
          *
+         * 3 since the header gained [AyahPoolMirror.showArabic], [AyahPoolMirror.slotMinutes] and
+         * [AyahPoolMirror.slotSeed]: the card follows the feed's format and the reminders' times,
+         * and a version-2 mirror has neither to offer, so it is rejected like a version-1 one.
+         *
          * 2 since the header gained [AyahPoolMirror.arabicIndicDigits] (D2). [deserialize]
          * rejects a version-1 mirror outright rather than defaulting the new field: it is the
          * app's digit choice, and there is nothing honest to default it to — an Arabic-UI install
@@ -63,7 +83,7 @@ data class AyahPoolMirror(
          * "no mirror" (the Android widget writes one itself; iOS shows the placeholder until the
          * app next runs), which is exactly the state a rejected mirror leaves behind.
          */
-        const val VERSION = 2
+        const val VERSION = 3
 
         /** Separates entry blocks. Never appears in any field: build it from the escape, not by
          * pasting the raw control character into source. */
@@ -72,15 +92,18 @@ data class AyahPoolMirror(
         /** Separates fields within the header or an entry block. */
         const val FIELD_SEP = '\u001F'
 
-        private const val HEADER_FIELD_COUNT = 5
+        private const val HEADER_FIELD_COUNT = 8
         private const val ENTRY_FIELD_COUNT = 6
+        private const val MINUTES_PER_DAY = 24 * 60
 
         /**
          * Wire form: a header block (`version`, `languageTag`, `translationId`, `0`/`1` for
-         * [AyahPoolMirror.translationRtl], `0`/`1` for [AyahPoolMirror.arabicIndicDigits])
+         * [AyahPoolMirror.translationRtl], `0`/`1` for [AyahPoolMirror.arabicIndicDigits], `0`/`1`
+         * for [AyahPoolMirror.showArabic], the comma-joined [AyahPoolMirror.slotMinutes] and the
+         * [AyahPoolMirror.slotSeed])
          * followed by one block per entry (`surah`, `ayah`,
          * `surahLatin`, `surahArabic`, `arabic`, `translation`), joined with [ENTRY_SEP]; fields
-         * within a block are joined with [FIELD_SEP]. About 60 KB for the full hundred-ayah pool.
+         * within a block are joined with [FIELD_SEP]. About 100 KB for the feed's whole pool.
          */
         fun serialize(m: AyahPoolMirror): String {
             val header = listOf(
@@ -89,6 +112,9 @@ data class AyahPoolMirror(
                 m.translationId,
                 if (m.translationRtl) "1" else "0",
                 if (m.arabicIndicDigits) "1" else "0",
+                if (m.showArabic) "1" else "0",
+                m.slotMinutes.joinToString(","),
+                m.slotSeed.toString(),
             ).joinToString(FIELD_SEP.toString())
             val entryBlocks = m.entries.map { e ->
                 listOf(
@@ -129,6 +155,17 @@ data class AyahPoolMirror(
                 "1" -> true
                 else -> return null
             }
+            val showArabic = when (header[5]) {
+                "0" -> false
+                "1" -> true
+                else -> return null
+            }
+            val slotMinutes = if (header[6].isEmpty()) {
+                emptyList()
+            } else {
+                header[6].split(',').map { it.toIntOrNull()?.takeIf { m -> m in 0 until MINUTES_PER_DAY } ?: return null }
+            }
+            val slotSeed = header[7].toLongOrNull() ?: return null
             val entries = ArrayList<AyahPoolEntry>(blocks.size - 1)
             for (block in blocks.drop(1)) {
                 val fields = block.split(FIELD_SEP)
@@ -150,6 +187,9 @@ data class AyahPoolMirror(
                 translationRtl = translationRtl,
                 arabicIndicDigits = arabicIndicDigits,
                 entries = entries,
+                showArabic = showArabic,
+                slotMinutes = slotMinutes,
+                slotSeed = slotSeed,
             )
         }
 

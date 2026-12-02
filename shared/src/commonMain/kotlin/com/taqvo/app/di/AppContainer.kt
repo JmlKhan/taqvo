@@ -49,7 +49,16 @@ import com.taqvo.app.settings.TasbeehStore
 import com.taqvo.app.settings.OnboardingStore
 import com.taqvo.app.analytics.Analytics
 import com.taqvo.app.analytics.NoAnalytics
+import com.taqvo.app.ayah.AyahFormat
 import com.taqvo.app.ayah.AyahReminderSource
+import com.taqvo.app.ayah.DailyAyahPool
+import com.taqvo.app.content.ContentLang
+import com.taqvo.app.content.LanguageResolver
+import com.taqvo.app.i18n.PlatformFormat
+import com.taqvo.app.widget.AyahPoolMirror
+import com.taqvo.app.widget.AyahPoolMirrorWriter
+import com.taqvo.app.widget.KeyValueStore
+import com.taqvo.app.widget.createWidgetKeyValueStore
 import com.taqvo.app.notifications.AyahReminderPlanner
 import com.taqvo.app.notifications.RescheduleTrigger
 import com.taqvo.app.notifications.StreakReminderPlanner
@@ -99,6 +108,41 @@ class AppContainer {
     val feedPrefsStore = FeedPrefsStore(dataStore)
 
     val feedLibrary by lazy { FeedLibrary(contentRepository) }
+
+    /** The feed's ayahs as the ayah widget and the daily reminders read them: one list, one order. */
+    val dailyAyahPool by lazy { DailyAyahPool(contentRepository, quranRepository) }
+
+    /** The feed's translation language: the app's own language setting, as the feed reads it. */
+    suspend fun feedLanguage(): ContentLang = LanguageResolver.forApp(settingsRepository.appLanguage.first())
+
+    /**
+     * Writes the ayah widget's mirror from what the feed and the reminders read now: the reader's
+     * themes, ayah format, reminder times and seed (design spec §4). [languageTag] and [format]
+     * are the interface's, for the footer's names and digits.
+     */
+    suspend fun writeAyahWidgetMirror(
+        languageTag: String,
+        format: PlatformFormat,
+        store: KeyValueStore = createWidgetKeyValueStore(),
+    ): AyahPoolMirror {
+        val ayahFormat = onboardingStore.ayahFormat.first()
+        val lang = feedLanguage()
+        val entries = dailyAyahPool.entries(
+            themeIds = onboardingStore.answers.first().contentTypes,
+            lang = lang,
+            withTranslation = ayahFormat != AyahFormat.ARABIC,
+        )
+        return AyahPoolMirrorWriter.write(
+            store = store,
+            entries = entries,
+            ayahFormat = ayahFormat,
+            lang = lang,
+            languageTag = languageTag,
+            format = format,
+            slotMinutes = onboardingStore.ayahReminders.first().minutesOfDay(),
+            slotSeed = onboardingStore.reminderSeed(),
+        )
+    }
 
     /**
      * One for the process, so the queue and the place in it survive a walk to another tab and back
@@ -228,13 +272,14 @@ class AppContainer {
         ayahPerDay = {
             onboardingStore.ayahReminders.first().let { if (it.enabled) it.minutesOfDay().size else 0 }
         },
-        // The daily ayahs (onboarding spec, screen 09): the reader's themes, format and
-        // translation, read now, at schedule time, as every other notification's words are.
+        // The daily ayahs (onboarding spec, screen 09): the reader's themes and format over the
+        // feed's ayahs, read now, at schedule time, as every other notification's words are.
         ayahReminders = { from, timeZoneId, days, format ->
-            val candidates = AyahReminderSource(quranRepository).candidates(
+            // The feed's ayahs, in the widget's order: the ayah widget shows the latest one.
+            val candidates = AyahReminderSource(dailyAyahPool).candidates(
                 themeIds = onboardingStore.answers.first().contentTypes,
                 format = onboardingStore.ayahFormat.first(),
-                reading = settingsRepository.readingSettings(format.languageTag()).first(),
+                lang = feedLanguage(),
                 platformFormat = format,
             )
             val ayahs = AyahReminderPlanner.plan(
