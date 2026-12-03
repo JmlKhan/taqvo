@@ -51,6 +51,8 @@ data class FeedUiState(
     val showGuideChip: Boolean = false,
     /** True for the one moment the goal is reached today; the screen plays the glow and consumes it. */
     val celebrate: Boolean = false,
+    /** Goes up each time [FeedViewModel.focus] moves the reader to a card, so the pager follows to [position]. */
+    val focusSerial: Int = 0,
 ) {
     val goalDone: Boolean get() = DailyGoal.done(likesToday)
     val current: FeedCard? get() = cards.getOrNull(position)
@@ -73,6 +75,11 @@ class FeedViewModel(
     private val analytics: Analytics,
     /** Called once a day counts for the streak, so the day's streak reminder can be taken back. */
     private val onDayCounted: suspend () -> Unit = {},
+    /**
+     * Called with the id of the card the reader is on, each time it changes: the feed leads the
+     * ayah widget, which shows that card. Never under the lock, and a failure is ignored.
+     */
+    private val onCurrentCard: suspend (String) -> Unit = {},
     private val engine: FeedEngine = FeedEngine(),
     private val clock: () -> Instant = { Clock.System.now() },
     private val zone: () -> TimeZone = { TimeZone.currentSystemDefault() },
@@ -89,6 +96,8 @@ class FeedViewModel(
     private var day: LocalDate? = null
     private var queue: List<String> = emptyList()
     private var cardOfDay: String? = null
+    /** A card [focus] asked for before today's queue was loaded; the load puts it on screen. */
+    private var pendingFocus: String? = null
 
     // The card on screen and since when, for the 1.5 s seen and skip rules; and how many cards this
     // session has shown, for the skip grace and the session event.
@@ -135,6 +144,9 @@ class FeedViewModel(
                 position = 0
                 store.saveFeedState(FeedState(today, queue, 0, cardOfDay))
             }
+            val focused = pendingFocus?.takeIf { it in catalog.byId }?.let { place(it, position) } ?: position
+            pendingFocus = null
+            if (focused != position) store.saveFeedState(FeedState(today, queue, focused, cardOfDay))
             val cards = queue.mapNotNull { catalog.byId[it] }.map { resolve(it) }
             val streak = StreakTracker.seeded(prefs.streak(), answers.streakStart).also { prefs.setStreak(it) }
             val firstDay = prefs.firstOpenDay(today)
@@ -146,7 +158,7 @@ class FeedViewModel(
                     failed = false,
                     day = today,
                     cards = cards,
-                    position = position,
+                    position = focused,
                     showSwipeHint = !hintSeen,
                     showCoach = hintSeen && !prefs.coachSeen(),
                     showGuideChip = guide,
@@ -155,9 +167,10 @@ class FeedViewModel(
                 )
             }
             refreshCounts()
-            shownId = cards.getOrNull(position)?.item?.id
+            shownId = cards.getOrNull(focused)?.item?.id
             shownSince = nowMs()
             if (sessionStart == 0L) sessionStart = shownSince
+            report(shownId)
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (e: Exception) {
@@ -195,9 +208,56 @@ class FeedViewModel(
                 _state.update { it.copy(position = index) }
                 val today = day ?: today()
                 store.saveFeedState(FeedState(today, queue, index, cardOfDay))
+                report(card.item.id)
                 if (cards.size - index - 1 < FeedRules.REFILL_BELOW) refill()
             }
         }
+    }
+
+    /**
+     * Puts [itemId] on screen: a tap on the ayah widget, which shows the card the reader was on.
+     * Today's queue moves to it where it already is, or takes it in at the current place. Asked
+     * before today's queue has loaded (a cold start from the widget, or the first open of a new
+     * day), it waits for the load, which puts it on screen instead. An id content.db does not have
+     * is ignored.
+     */
+    fun focus(itemId: String) {
+        scope.launch {
+            lock.withLock {
+                val catalog = catalog
+                if (catalog == null || day != today() || _state.value.loading) {
+                    pendingFocus = itemId
+                    return@withLock
+                }
+                if (itemId !in catalog.byId) return@withLock
+                val from = _state.value.position
+                val to = place(itemId, from)
+                val cards = queue.mapNotNull { catalog.byId[it] }.map { resolve(it) }
+                _state.update { it.copy(cards = cards, position = to, focusSerial = it.focusSerial + 1) }
+                store.saveFeedState(FeedState(day ?: today(), queue, to, cardOfDay))
+                if (shownId != itemId) {
+                    leaveShown()
+                    shownId = itemId
+                    shownSince = nowMs()
+                }
+                report(itemId)
+            }
+        }
+    }
+
+    /** Where [itemId] stands in the queue, taken in at [at] when it is not in it yet. Called under [lock]. */
+    private fun place(itemId: String, at: Int): Int {
+        val index = queue.indexOf(itemId)
+        if (index >= 0) return index
+        val i = at.coerceIn(0, queue.size)
+        queue = queue.take(i) + itemId + queue.drop(i)
+        return i
+    }
+
+    /** Tells [onCurrentCard] which card is on screen, outside the lock. */
+    private fun report(itemId: String?) {
+        itemId ?: return
+        scope.launch { runCatching { onCurrentCard(itemId) } }
     }
 
     /**

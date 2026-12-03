@@ -45,6 +45,13 @@ data class AyahPoolMirror(
     val slotMinutes: List<Int> = emptyList(),
     /** The reminders' own seed, so the card draws the same ayah the latest reminder carried. */
     val slotSeed: Long = 0L,
+    /**
+     * The card the reader is on in the feed, or last stopped on: the feed leads the widget, so
+     * while there is one the card shows it rather than the reminders' turn. Stored under its own
+     * [FEED_KEY], not in the pool's wire form, because the feed rewrites it on every swipe and the
+     * pool is a hundred kilobytes. Null until the feed has first opened.
+     */
+    val feedEntry: AyahPoolEntry? = null,
 ) {
     /** True only when a translation is actually selected *and* at least one entry carries one —
      * guards against a mirror written mid-fetch, where the id is set but the text isn't in yet. */
@@ -53,10 +60,11 @@ data class AyahPoolMirror(
 
     /**
      * The entry showing at [minuteOfDay] on [epochDay] (the device's local date and time): the
-     * ayah of the latest reminder slot ([AyahSlots]), or null when the mirror has no entries.
+     * feed's current card ([feedEntry]) when there is one, otherwise the ayah of the latest
+     * reminder slot ([AyahSlots]), or null when the mirror has neither.
      */
     fun entryAt(epochDay: Long, minuteOfDay: Int): AyahPoolEntry? =
-        AyahSlots.indexAt(epochDay, minuteOfDay, slotMinutes, slotSeed, entries.size)?.let { entries[it] }
+        feedEntry ?: AyahSlots.indexAt(epochDay, minuteOfDay, slotMinutes, slotSeed, entries.size)?.let { entries[it] }
 
     /** Whether [entry]'s card draws the Arabic: as [showArabic] asks, or whenever there is no translation to show instead. */
     fun showsArabicFor(entry: AyahPoolEntry): Boolean =
@@ -65,6 +73,9 @@ data class AyahPoolMirror(
     companion object {
         /** The [KeyValueStore] key the serialised mirror is written under. */
         const val KEY = "ayah_pool"
+
+        /** The [KeyValueStore] key the feed's current card ([AyahPoolMirror.feedEntry]) is written under. */
+        const val FEED_KEY = "ayah_feed_card"
 
         /** The [KeyValueStore] key the per-install rotation seed is written under. */
         const val SEED_KEY = "ayah_seed"
@@ -116,16 +127,7 @@ data class AyahPoolMirror(
                 m.slotMinutes.joinToString(","),
                 m.slotSeed.toString(),
             ).joinToString(FIELD_SEP.toString())
-            val entryBlocks = m.entries.map { e ->
-                listOf(
-                    e.surah.toString(),
-                    e.ayah.toString(),
-                    e.surahLatin,
-                    e.surahArabic,
-                    e.arabic,
-                    e.translation,
-                ).joinToString(FIELD_SEP.toString())
-            }
+            val entryBlocks = m.entries.map(::entryBlock)
             return (listOf(header) + entryBlocks).joinToString(ENTRY_SEP.toString())
         }
 
@@ -168,18 +170,7 @@ data class AyahPoolMirror(
             val slotSeed = header[7].toLongOrNull() ?: return null
             val entries = ArrayList<AyahPoolEntry>(blocks.size - 1)
             for (block in blocks.drop(1)) {
-                val fields = block.split(FIELD_SEP)
-                if (fields.size != ENTRY_FIELD_COUNT) return null
-                val surah = fields[0].toIntOrNull() ?: return null
-                val ayah = fields[1].toIntOrNull() ?: return null
-                entries += AyahPoolEntry(
-                    surah = surah,
-                    ayah = ayah,
-                    surahLatin = fields[2],
-                    surahArabic = fields[3],
-                    arabic = fields[4],
-                    translation = fields[5],
-                )
+                entries += parseEntry(block) ?: return null
             }
             return AyahPoolMirror(
                 languageTag = header[1],
@@ -193,8 +184,43 @@ data class AyahPoolMirror(
             )
         }
 
-        /** Reads and deserialises the mirror at [KEY], or null when absent or malformed. */
-        fun read(store: KeyValueStore): AyahPoolMirror? = store.getString(KEY)?.let(::deserialize)
+        private fun entryBlock(e: AyahPoolEntry): String = listOf(
+            e.surah.toString(),
+            e.ayah.toString(),
+            e.surahLatin,
+            e.surahArabic,
+            e.arabic,
+            e.translation,
+        ).joinToString(FIELD_SEP.toString())
+
+        private fun parseEntry(block: String): AyahPoolEntry? {
+            val fields = block.split(FIELD_SEP)
+            if (fields.size != ENTRY_FIELD_COUNT) return null
+            return AyahPoolEntry(
+                surah = fields[0].toIntOrNull() ?: return null,
+                ayah = fields[1].toIntOrNull() ?: return null,
+                surahLatin = fields[2],
+                surahArabic = fields[3],
+                arabic = fields[4],
+                translation = fields[5],
+            )
+        }
+
+        /**
+         * Reads and deserialises the mirror at [KEY], with the feed's current card from
+         * [FEED_KEY] on it, or null when the mirror is absent or malformed.
+         */
+        fun read(store: KeyValueStore): AyahPoolMirror? =
+            store.getString(KEY)?.let(::deserialize)?.copy(feedEntry = feedEntry(store))
+
+        /** The feed's current card at [FEED_KEY], or null when the feed has not opened yet or the value is malformed. */
+        fun feedEntry(store: KeyValueStore): AyahPoolEntry? =
+            store.getString(FEED_KEY)?.takeIf { it.isNotEmpty() }?.let(::parseEntry)
+
+        /** Stores [entry] as the feed's current card, or clears it when null. */
+        fun writeFeedEntry(store: KeyValueStore, entry: AyahPoolEntry?) {
+            store.putString(FEED_KEY, entry?.let(::entryBlock).orEmpty())
+        }
 
         /** Serialises [m] and stores it under [KEY] only — the seed is written separately with
          * [writeSeed]. */

@@ -94,6 +94,10 @@ fun FeedScreen(
                 LaunchedEffect(pager) {
                     snapshotFlow { pager.settledPage }.distinctUntilChanged().collect(actions.onSettled)
                 }
+                // A tap on the ayah widget moved the queue to its card: the pager follows.
+                LaunchedEffect(pager, state.focusSerial) {
+                    if (state.focusSerial > 0 && pager.currentPage != state.position) pager.scrollToPage(state.position)
+                }
                 VerticalPager(
                     state = pager,
                     modifier = Modifier.fillMaxSize(),

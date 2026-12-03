@@ -258,6 +258,7 @@ internal fun WidgetLaunchRequests(
     settings: SettingsRepository,
     platformFormat: PlatformFormat,
     container: AppContainer,
+    navigator: Navigator,
     openReading: (Screen) -> Unit,
 ) {
     // Widget tap launch requests (design spec §8). Waits for onboarding to be known complete before
@@ -271,6 +272,17 @@ internal fun WidgetLaunchRequests(
         settings.onboardingComplete.filter { it }.first()
         LaunchRequests.pendingAyah.collect { pending ->
             val (surah, ayah) = pending ?: return@collect
+            // The feed leads the widget, so the card on the widget is a feed card: the tap opens
+            // the feed on it. Only an ayah content.db does not have (a widget still showing the
+            // old hundred-ayah pool, from before an update) opens the Quran, as it always did.
+            val itemId = "q:$surah:$ayah"
+            val inFeed = runCatching { itemId in container.contentRepository.catalog().byId }.getOrDefault(false)
+            if (inFeed) {
+                navigator.selectTab(Tab.FEED)
+                container.feedViewModel.focus(itemId)
+                LaunchRequests.consume()
+                return@collect
+            }
             // The reader the user actually reads in, with the tapped ayah already picked out:
             // selected and showing its actions in translation mode, highlighted with its reference
             // bar in Mushaf mode (openWidgetAyah). On the Quran tab, with the Quran root at the

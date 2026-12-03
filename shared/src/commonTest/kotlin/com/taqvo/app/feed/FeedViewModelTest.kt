@@ -28,12 +28,15 @@ class FeedViewModelTest {
     private val analytics = RecordingAnalytics()
     private var answers = FeedOnboarding()
 
+    private val reported = mutableListOf<String>()
+
     private fun TestScope.vm() = FeedViewModel(
         content = content,
         store = store,
         prefs = prefs,
         onboarding = { answers },
         analytics = analytics,
+        onCurrentCard = { reported += it },
         engine = FeedEngine(Random(42)),
         clock = { now },
         zone = { zone },
@@ -216,6 +219,64 @@ class FeedViewModelTest {
         assertTrue(started().state.value.showGuideChip)
         prefs.firstOpen = monday.minusDays(7)
         assertFalse(started().state.value.showGuideChip)
+    }
+
+    // -- the feed leads the ayah widget -----------------------------------------------------------
+
+    @Test fun theCardOnScreenIsReportedOnOpeningAndOnEverySettle() = runTest {
+        val vm = started()
+        val cards = vm.state.value.cards
+        assertEquals(listOf(cards[0].item.id), reported)
+        settle(vm, 1, afterMs = 2000)
+        settle(vm, 2, afterMs = 2000)
+        assertEquals(cards.take(3).map { it.item.id }, reported)
+    }
+
+    @Test fun focusMovesToACardAlreadyInTheQueue() = runTest {
+        val vm = started()
+        val target = vm.state.value.cards[5].item.id
+        vm.focus(target)
+        testScheduler.advanceUntilIdle()
+        val s = vm.state.value
+        assertEquals(5, s.position)
+        assertEquals(target, s.current?.item?.id)
+        assertEquals(1, s.focusSerial)
+        assertEquals(5, store.state?.position)
+        assertEquals(target, reported.last())
+    }
+
+    @Test fun focusTakesInACardNotInTheQueueAtTheCurrentPlace() = runTest {
+        val vm = started()
+        settle(vm, 2, afterMs = 2000)
+        val before = vm.state.value.cards.map { it.item.id }
+        val target = fakeCatalog().items.map { it.id }.first { it !in before }
+        vm.focus(target)
+        testScheduler.advanceUntilIdle()
+        val s = vm.state.value
+        assertEquals(2, s.position)
+        assertEquals(target, s.current?.item?.id)
+        assertEquals(before.take(2) + target + before.drop(2), s.cards.map { it.item.id })
+        assertEquals(s.cards.map { it.item.id }, store.state?.queue)
+    }
+
+    @Test fun focusBeforeTheFeedHasLoadedOpensOnThatCard() = runTest {
+        val vm = vm()
+        val target = "shukr:7"
+        vm.focus(target)
+        testScheduler.advanceUntilIdle()
+        vm.start(ContentLang.UZ_LATN)
+        testScheduler.advanceUntilIdle()
+        assertEquals(target, vm.state.value.current?.item?.id)
+        assertEquals(target, reported.last())
+    }
+
+    @Test fun focusOnAnUnknownIdChangesNothing() = runTest {
+        val vm = started()
+        val before = vm.state.value
+        vm.focus("q:999:1")
+        testScheduler.advanceUntilIdle()
+        assertEquals(before.cards, vm.state.value.cards)
+        assertEquals(before.position, vm.state.value.position)
     }
 
     private fun LocalDate.plusOneDay() = LocalDate.fromEpochDays(toEpochDays() + 1)

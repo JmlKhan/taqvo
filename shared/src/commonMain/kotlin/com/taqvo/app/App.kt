@@ -270,6 +270,7 @@ private fun AppContent(container: AppContainer, navigator: Navigator) {
         settings = settings,
         platformFormat = platformFormat,
         container = container,
+        navigator = navigator,
         openReading = openReading,
     )
 

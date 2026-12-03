@@ -3,7 +3,10 @@ package com.taqvo.app.di
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.first
 import com.taqvo.app.adhkar.AdhkarSet
@@ -59,6 +62,7 @@ import com.taqvo.app.widget.AyahPoolMirror
 import com.taqvo.app.widget.AyahPoolMirrorWriter
 import com.taqvo.app.widget.KeyValueStore
 import com.taqvo.app.widget.createWidgetKeyValueStore
+import com.taqvo.app.widget.refreshWidgets
 import com.taqvo.app.notifications.AyahReminderPlanner
 import com.taqvo.app.notifications.RescheduleTrigger
 import com.taqvo.app.notifications.StreakReminderPlanner
@@ -132,7 +136,7 @@ class AppContainer {
             lang = lang,
             withTranslation = ayahFormat != AyahFormat.ARABIC,
         )
-        return AyahPoolMirrorWriter.write(
+        val mirror = AyahPoolMirrorWriter.write(
             store = store,
             entries = entries,
             ayahFormat = ayahFormat,
@@ -142,6 +146,32 @@ class AppContainer {
             slotMinutes = onboardingStore.ayahReminders.first().minutesOfDay(),
             slotSeed = onboardingStore.reminderSeed(),
         )
+        // The feed's card again, in the language and format just written, so the card the widget
+        // shows never keeps yesterday's translation after a settings change.
+        AyahPoolMirror.feedEntry(store)?.let { shown ->
+            val itemId = "q:${shown.surah}:${shown.ayah}"
+            AyahPoolMirror.writeFeedEntry(store, dailyAyahPool.entryFor(itemId, lang, ayahFormat != AyahFormat.ARABIC))
+        }
+        return mirror
+    }
+
+    private val widgetScope = CoroutineScope(SupervisorJob() + Dispatchers.Default + CoroutineExceptionHandler { _, _ -> })
+    private var widgetRefresh: Job? = null
+
+    /**
+     * The feed leads the ayah widget: [itemId] is the card the reader is on, written for the widget
+     * in the feed's language and the reader's ayah format. The widgets are redrawn once the
+     * reader has stayed on a card for a moment, not on every card a fast swipe passes.
+     */
+    suspend fun writeFeedWidgetCard(itemId: String, store: KeyValueStore = createWidgetKeyValueStore()) {
+        val withTranslation = onboardingStore.ayahFormat.first() != AyahFormat.ARABIC
+        val entry = dailyAyahPool.entryFor(itemId, feedLanguage(), withTranslation) ?: return
+        AyahPoolMirror.writeFeedEntry(store, entry)
+        widgetRefresh?.cancel()
+        widgetRefresh = widgetScope.launch {
+            delay(WIDGET_REFRESH_DELAY_MS)
+            refreshWidgets()
+        }
     }
 
     /**
@@ -161,6 +191,7 @@ class AppContainer {
             analytics = analytics,
             // A day that has just counted takes back its 20:00 streak reminder.
             onDayCounted = { notificationCoordinator.reschedule(RescheduleTrigger.SETTINGS_CHANGED) },
+            onCurrentCard = { writeFeedWidgetCard(it) },
         )
     }
 
@@ -318,3 +349,6 @@ class AppContainer {
  * `MainActivity.onCreate`, after `appContext` is assigned.
  */
 val appContainer: AppContainer by lazy { AppContainer() }
+
+/** How long the reader stays on a feed card before the ayah widget is redrawn with it. */
+private const val WIDGET_REFRESH_DELAY_MS = 1_500L

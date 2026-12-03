@@ -5,9 +5,11 @@ import kotlin.random.Random
 /**
  * When the ayah widget turns over during the day, and which ayah it turns to.
  *
- * The widget follows the daily ayah reminders: it changes at each reminder time and shows the
- * ayah that reminder carries. Both sides draw from the same pool, with the same seed and this
- * same [draw], so they agree by construction rather than by sharing any stored state. Lives in
+ * The reminders always follow this. The widget follows it only until the feed has opened: from
+ * then on the feed leads the widget, which shows the feed's card ([AyahPoolMirror.feedEntry]).
+ * Before that, the widget changes at each reminder time and shows the ayah that reminder carries;
+ * both draw from the same pool, with the same seed and this same [draw], so they agree by
+ * construction rather than by sharing any stored state. Lives in
  * `:widgetcore` so the iOS extension can run it; pure stdlib, like [AyahRotation].
  */
 object AyahSlots {

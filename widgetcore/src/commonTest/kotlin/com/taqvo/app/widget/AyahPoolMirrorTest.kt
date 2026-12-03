@@ -280,6 +280,45 @@ class AyahPoolMirrorTest {
         assertNull(AyahPoolMirror.seed(store))
     }
 
+    // -- the feed's card -------------------------------------------------------------------------
+
+    @Test
+    fun theFeedsCardShowsInsteadOfTheRemindersTurn() {
+        val store = FakeKeyValueStore()
+        AyahPoolMirror.write(store, mirror)
+        assertEquals(entryOne, AyahPoolMirror.read(store)!!.copy(entries = listOf(entryOne)).entryAt(20_000, 600))
+        AyahPoolMirror.writeFeedEntry(store, entryTwo)
+        val read = AyahPoolMirror.read(store)!!
+        assertEquals(entryTwo, read.feedEntry)
+        // Every hour of every day: the feed leads until it moves.
+        for (minute in listOf(0, 539, 540, 800, 1439)) assertEquals(entryTwo, read.entryAt(20_000, minute))
+    }
+
+    @Test
+    fun theFeedsCardRoundTripsItsSeparatorsAndClears() {
+        val store = FakeKeyValueStore()
+        AyahPoolMirror.writeFeedEntry(store, entryTwo)
+        assertEquals(entryTwo, AyahPoolMirror.feedEntry(store))
+        AyahPoolMirror.writeFeedEntry(store, null)
+        assertNull(AyahPoolMirror.feedEntry(store))
+    }
+
+    @Test
+    fun withoutTheFeedsCardTheRemindersTurnShows() {
+        val store = FakeKeyValueStore()
+        AyahPoolMirror.write(store, mirror)
+        val read = AyahPoolMirror.read(store)!!
+        assertNull(read.feedEntry)
+        assertEquals(mirror.entryAt(20_000, 600), read.entryAt(20_000, 600))
+    }
+
+    @Test
+    fun aMalformedFeedCardIsIgnored() {
+        val store = FakeKeyValueStore()
+        store.putString(AyahPoolMirror.FEED_KEY, "not${fs}an entry")
+        assertNull(AyahPoolMirror.feedEntry(store))
+    }
+
     // -- seed -----------------------------------------------------------------------------------
 
     @Test

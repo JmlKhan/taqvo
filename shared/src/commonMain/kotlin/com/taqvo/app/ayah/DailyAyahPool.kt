@@ -7,6 +7,7 @@ import com.taqvo.app.content.ItemLength
 import com.taqvo.app.content.translationOf
 import com.taqvo.app.feed.TopicWeights
 import com.taqvo.app.quran.QuranSource
+import com.taqvo.app.quran.Surah
 import com.taqvo.app.widget.AyahPoolEntry
 
 /**
@@ -25,19 +26,36 @@ class DailyAyahPool(private val content: ContentSource, private val quran: Quran
      */
     suspend fun entries(themeIds: Collection<String>, lang: ContentLang, withTranslation: Boolean): List<AyahPoolEntry> {
         val surahs = quran.surahs().associateBy { it.number }
-        return pick(content.catalog().items, themeIds).mapNotNull { item ->
-            val surah = item.surah ?: return@mapNotNull null
-            val ayah = item.ayah ?: return@mapNotNull null
-            val info = surahs[surah]
-            AyahPoolEntry(
-                surah = surah,
-                ayah = ayah,
-                surahLatin = info?.nameLatin.orEmpty(),
-                surahArabic = info?.nameArabic.orEmpty(),
-                arabic = item.arabic,
-                translation = if (withTranslation) content.translationOf(item, lang)?.first.orEmpty() else "",
-            )
-        }
+        return pick(content.catalog().items, themeIds).mapNotNull { entryOf(it, surahs, lang, withTranslation) }
+    }
+
+    /**
+     * One feed item as the widget shows it, built exactly as [entries] builds the pool's: the feed
+     * leads the widget, so the card the reader is on is mirrored in the same words and format.
+     * Null for an id content.db does not have, or an item that is not an ayah.
+     */
+    suspend fun entryFor(itemId: String, lang: ContentLang, withTranslation: Boolean): AyahPoolEntry? {
+        val item = content.catalog().byId[itemId] ?: return null
+        return entryOf(item, quran.surahs().associateBy { it.number }, lang, withTranslation)
+    }
+
+    private suspend fun entryOf(
+        item: ContentItem,
+        surahs: Map<Int, Surah>,
+        lang: ContentLang,
+        withTranslation: Boolean,
+    ): AyahPoolEntry? {
+        val surah = item.surah ?: return null
+        val ayah = item.ayah ?: return null
+        val info = surahs[surah]
+        return AyahPoolEntry(
+            surah = surah,
+            ayah = ayah,
+            surahLatin = info?.nameLatin.orEmpty(),
+            surahArabic = info?.nameArabic.orEmpty(),
+            arabic = item.arabic,
+            translation = if (withTranslation) content.translationOf(item, lang)?.first.orEmpty() else "",
+        )
     }
 
     companion object {
