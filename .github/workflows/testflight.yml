@@ -119,6 +119,18 @@ jobs:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
         run: ./scripts/ios-release.sh
+      # Each runner makes its own Apple Development certificate to sign the archive, and its key
+      # leaves with the runner; without this they pile up until Apple refuses to make another.
+      - name: Revoke this runner's development certificate
+        if: always()
+        continue-on-error: true
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          python3 -m venv "$RUNNER_TEMP/asc-venv"
+          "$RUNNER_TEMP/asc-venv/bin/pip" install -q "pyjwt[crypto]==2.10.1"
+          "$RUNNER_TEMP/asc-venv/bin/python" scripts/asc-revoke-runner-certs.py
       - name: Remove the key
         if: always()
         run: rm -f "$RUNNER_TEMP"/AuthKey_*.p8
