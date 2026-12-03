@@ -268,6 +268,8 @@ def main():
     render(svg_icon(512), 512, os.path.join(ROOT, "androidApp", "src", "main", "ic_launcher-playstore.png"), opaque=True)
     render(svg_icon(1024), 1024, os.path.join(ROOT, "iosApp", "iosApp", "Assets.xcassets", "AppIcon.appiconset",
                                               "app-icon-1024.png"), opaque=True)
+    # iOS lock screen and Now Playing artwork during recitation (Android draws its own from the launcher icon).
+    render(svg_icon(512), 512, os.path.join(ROOT, "iosApp", "iosApp", "Resources", "recitation-artwork.png"), opaque=True)
     site = lambda n: os.path.join(ROOT, "site", "assets", n)
     render(svg_icon(192, radius=0.225), 192, site("favicon-192.png"))
     render(svg_icon(512, radius=0.225), 512, site("icon-512.png"))

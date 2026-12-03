@@ -61,8 +61,12 @@ class AboutLinksTest {
     }
 
     @Test
-    fun theShareMessageIsTheLineThenTheWebsite() {
+    fun theShareMessageIsTheLineThenTheSendersStoreListing() {
         val line = "Tazkir: prayer times, the Quran and the Qibla."
-        assertEquals("$line\nhttps://github.com/JmlKhan/taqvo", AboutLinks.shareMessage(line))
+        assertEquals("$line\nhttps://apps.apple.com/app/id6831305340", AboutLinks.shareMessage(line, isIos = true))
+        assertEquals(
+            "$line\nhttps://play.google.com/store/apps/details?id=com.taqvo.app",
+            AboutLinks.shareMessage(line, isIos = false),
+        )
     }
 }

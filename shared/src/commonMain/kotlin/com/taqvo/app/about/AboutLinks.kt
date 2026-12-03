@@ -43,10 +43,20 @@ object AboutLinks {
     }
 
     /**
-     * What "Share Tazkir" hands the share sheet: the translated one-line description, then the
-     * website on its own line. Not a store: the sender cannot know which phone the reader has.
+     * The store listing to hand someone else: the sender's own store, as a web address so it
+     * opens on whatever the reader taps it on (`market://` means nothing outside Android).
      */
-    fun shareMessage(line: String): String = line + "\n" + WEBSITE
+    fun storeListing(isIos: Boolean): String = if (isIos) {
+        "https://apps.apple.com/app/id$APP_STORE_ID"
+    } else {
+        "https://play.google.com/store/apps/details?id=$PLAY_PACKAGE"
+    }
+
+    /**
+     * What "Share Tazkir" hands the share sheet: the translated one-line description, then the
+     * sender's store listing on its own line, so the reader lands where they can install it.
+     */
+    fun shareMessage(line: String, isIos: Boolean): String = line + "\n" + storeListing(isIos)
 
     /** The languages with a `PRIVACY.<code>.md` beside the English policy. */
     private val POLICY_TRANSLATIONS = setOf("ar", "bn", "fr", "id", "tr", "ur")

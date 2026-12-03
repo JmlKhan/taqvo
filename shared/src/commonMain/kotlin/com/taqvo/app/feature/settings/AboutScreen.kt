@@ -138,7 +138,7 @@ fun AboutScreen(onBack: () -> Unit, onOpenAttribution: () -> Unit) {
             ActionPill(
                 stringResource(Res.string.settings_share),
                 glyph = { drawShare(it) },
-                onClick = { shareText(AboutLinks.shareMessage(shareLine)) },
+                onClick = { shareText(AboutLinks.shareMessage(shareLine, isIosPlatform)) },
             )
         }
 
